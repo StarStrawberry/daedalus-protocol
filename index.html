@@ -1,0 +1,3595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAEDALUS_PROTOCOL :: JAPAN_COMMAND</title>
+    <!-- Firebase v9 Modular SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+        import { 
+            getDatabase, 
+            ref, 
+            onValue, 
+            set, 
+            remove,
+            get,
+            child,
+            onDisconnect,
+            off
+        } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js';
+        
+        // Make Firebase available globally
+        window.firebaseApp = null;
+        window.firebaseDB = null;
+        window.firebaseFunctions = { 
+            initializeApp, 
+            getDatabase, 
+            ref, 
+            onValue, 
+            set, 
+            remove, 
+            get, 
+            child,
+            onDisconnect,
+            off
+        };
+        
+        // CRITICAL: Get this from your Firebase Console > Realtime Database > Data
+        // It should look like: https://YOUR-PROJECT-NAME-default-rtdb.firebaseio.com/
+        // or https://YOUR-PROJECT-NAME-default-rtdb.REGION.firebasedatabase.app/
+        const firebaseConfig = {
+            apiKey: "AIzaSyDC5NApcEv-0l7ROeaEBsli93WL9jguOsc",
+            authDomain: "daedalus-protocol-868be.firebaseapp.com",
+            // IMPORTANT: This must be your ACTUAL database URL from Firebase Console
+            databaseURL: "https://daedalus-protocol-868be-aac43-default-rtdb.firebaseio.com/",
+            projectId: "daedalus-protocol-868be",
+            storageBucket: "daedalus-protocol-868be.firebasestorage.app",
+            messagingSenderId: "494912143263",
+            appId: "1:494912143263:web:56102256bf9a16e13807aa"
+        };
+        
+        try {
+            window.firebaseApp = initializeApp(firebaseConfig);
+            window.firebaseDB = getDatabase(window.firebaseApp);
+            console.log('✅ Firebase initialized successfully');
+            console.log('Database URL:', firebaseConfig.databaseURL);
+        } catch (error) {
+            console.error('❌ Firebase initialization error:', error);
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #0aff00;
+            --neon-amber: #ffaa00;
+            --neon-red: #ff003c;
+            --dark-bg: #050508;
+            --panel-bg: rgba(10, 12, 20, 0.95);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--dark-bg);
+            color: var(--neon-blue);
+            font-family: 'Share Tech Mono', monospace;
+            overflow-x: hidden;
+        }
+        .crt::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 10000;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            animation: flicker 0.15s infinite;
+        }
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            50% { opacity: 0.99; }
+            100% { opacity: 0.98; }
+        }
+        .glitch-text {
+            position: relative;
+            animation: glitch-skew 1s infinite linear alternate-reverse;
+        }
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff003c;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -2px 0 #00f3ff, 2px 2px #ff003c;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+        @keyframes glitch-anim {
+            0% { clip: rect(34px, 9999px, 11px, 0); }
+            20% { clip: rect(78px, 9999px, 96px, 0); }
+            40% { clip: rect(12px, 9999px, 65px, 0); }
+            60% { clip: rect(89px, 9999px, 23px, 0); }
+            80% { clip: rect(45px, 9999px, 87px, 0); }
+            100% { clip: rect(67px, 9999px, 34px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 99px, 0); }
+            20% { clip: rect(23px, 9999px, 45px, 0); }
+            40% { clip: rect(87px, 9999px, 12px, 0); }
+            60% { clip: rect(34px, 9999px, 78px, 0); }
+            80% { clip: rect(56px, 9999px, 34px, 0); }
+            100% { clip: rect(12px, 9999px, 89px, 0); }
+        }
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            10% { transform: skew(-2deg); }
+            20% { transform: skew(2deg); }
+            30% { transform: skew(0deg); }
+            100% { transform: skew(0deg); }
+        }
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .hex-border {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 2px solid var(--neon-blue);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            animation: hex-rotate 10s linear infinite;
+            box-shadow: 0 0 30px var(--neon-blue), inset 0 0 30px rgba(0, 243, 255, 0.2);
+        }
+        .hex-border:nth-child(2) {
+            width: 160px;
+            height: 160px;
+            animation-direction: reverse;
+            animation-duration: 8s;
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 20px var(--neon-purple), inset 0 0 20px rgba(188, 19, 254, 0.2);
+        }
+        .hex-border:nth-child(3) {
+            width: 120px;
+            height: 120px;
+            animation-duration: 6s;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 15px var(--neon-green), inset 0 0 15px rgba(10, 255, 0, 0.2);
+        }
+        @keyframes hex-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            text-align: center;
+            z-index: 10;
+            text-shadow: 0 0 20px var(--neon-blue);
+            animation: text-pulse 2s infinite;
+        }
+        @keyframes text-pulse {
+            0%, 100% { opacity: 1; text-shadow: 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue); }
+            50% { opacity: 0.8; text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue); }
+        }
+        .loading-bar-container {
+            width: 400px;
+            border: 1px solid var(--neon-blue);
+            padding: 3px;
+            position: relative;
+            background: rgba(0, 243, 255, 0.1);
+        }
+        .loading-bar {
+            height: 20px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            width: 0%;
+            transition: width 0.1s;
+            box-shadow: 0 0 20px var(--neon-blue);
+            position: relative;
+            overflow: hidden;
+        }
+        .loading-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer { to { left: 100%; } }
+        .loading-text {
+            margin-top: 1rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            letter-spacing: 4px;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        #password-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #0a0f1a 0%, #000 100%);
+            z-index: 99998;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .password-box {
+            border: 1px solid var(--neon-blue);
+            background: var(--panel-bg);
+            padding: 3rem;
+            box-shadow: 0 0 50px rgba(0, 243, 255, 0.2);
+            position: relative;
+            animation: slide-in-glitch 0.6s ease-out;
+            width: 100%;
+            max-width: 500px;
+            margin: auto;
+        }
+        @keyframes slide-in-glitch {
+            0% { transform: translateX(-100px) skewX(-20deg); opacity: 0; }
+            60% { transform: translateX(10px) skewX(5deg); opacity: 1; }
+            100% { transform: translateX(0) skewX(0); }
+        }
+        .password-box::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple), var(--neon-blue));
+            z-index: -1;
+            opacity: 0.5;
+            animation: border-glow 3s linear infinite;
+        }
+        @keyframes border-glow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+        .password-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            text-align: center;
+            outline: none;
+            width: 100%;
+            max-width: 300px;
+            margin-top: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+        }
+        .password-input:focus {
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.3);
+        }
+        #app-container { display: none; min-height: 100vh; }
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            box-shadow: inset 0 0 40px rgba(0, 243, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .panel-header {
+            background: linear-gradient(90deg, rgba(0, 243, 255, 0.1), transparent);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+        .view-section {
+            opacity: 0;
+            transform: translateX(-20px) scale(0.98);
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), 
+                        transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: none;
+        }
+        .view-section.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            display: block;
+            animation: view-enter 0.5s ease-out;
+        }
+        @keyframes view-enter {
+            0% { 
+                opacity: 0; 
+                transform: translateX(-30px) skewX(-2deg);
+                filter: blur(4px);
+            }
+            50% {
+                filter: blur(2px);
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateX(0) skewX(0);
+                filter: blur(0);
+            }
+        }
+        .map-container {
+            position: relative;
+            height: 600px;
+            background: radial-gradient(ellipse at center, rgba(0, 50, 60, 0.3) 0%, transparent 70%);
+            overflow: hidden;
+        }
+        .japan-map {
+            position: absolute;
+            inset: 0;
+            filter: drop-shadow(0 0 20px rgba(0, 243, 255, 0.3));
+        }
+        .region-path {
+            fill: rgba(0, 30, 40, 0.6);
+            stroke: var(--neon-blue);
+            stroke-width: 1;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .region-path:hover {
+            fill: rgba(0, 243, 255, 0.2);
+            stroke-width: 2;
+            filter: drop-shadow(0 0 10px var(--neon-blue));
+        }
+        .region-path.active {
+            fill: rgba(0, 243, 255, 0.3);
+            stroke: var(--neon-green);
+            stroke-width: 2;
+            filter: drop-shadow(0 0 15px var(--neon-green));
+        }
+        .region-label {
+            position: absolute;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            pointer-events: none;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.8);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 2px 8px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+        }
+        .region-stats {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--neon-blue);
+            padding: 8px;
+            font-size: 10px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+        .hero-slot {
+            border: 2px dashed rgba(0, 243, 255, 0.3);
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        .hero-slot:hover {
+            border-color: var(--neon-blue);
+            background: rgba(0, 243, 255, 0.05);
+        }
+        .hero-slot.filled {
+            border-style: solid;
+            border-color: var(--neon-green);
+            background: rgba(10, 255, 0, 0.05);
+        }
+        .hero-slot.waiting {
+            animation: pulse-border 1s infinite;
+            border-color: var(--neon-amber);
+        }
+        .hero-slot .placeholder-text {
+            text-align: center;
+            padding: 0 10px;
+            word-break: break-word;
+            font-size: 11px;
+        }
+        @keyframes pulse-border {
+            0%, 100% { box-shadow: 0 0 5px var(--neon-amber); }
+            50% { box-shadow: 0 0 20px var(--neon-amber); }
+        }
+        .blended-matrix {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+        }
+        .matrix-legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+            font-size: 10px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .btn-cyber {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 0.5rem 1rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            min-width: 100px;
+            flex: 1;
+            text-align: center;
+        }
+        .btn-cyber:hover {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+        .btn-cyber.active {
+            background: var(--neon-blue);
+            color: #000;
+        }
+        .btn-cyber:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .btn-cyber:disabled:hover {
+            background: transparent;
+            color: var(--neon-blue);
+            box-shadow: none;
+        }
+        .btn-amber {
+            border-color: var(--neon-amber);
+            color: var(--neon-amber);
+        }
+        .btn-amber:hover {
+            background: var(--neon-amber);
+            box-shadow: 0 0 30px var(--neon-amber);
+        }
+        .btn-purple {
+            border-color: var(--neon-purple);
+            color: var(--neon-purple);
+        }
+        .btn-purple:hover {
+            background: var(--neon-purple);
+            box-shadow: 0 0 30px var(--neon-purple);
+        }
+        .btn-green {
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+        .btn-green:hover {
+            background: var(--neon-green);
+            box-shadow: 0 0 30px var(--neon-green);
+            color: #000;
+        }
+        .btn-red {
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+        }
+        .btn-red:hover {
+            background: var(--neon-red);
+            box-shadow: 0 0 30px var(--neon-red);
+        }
+        .stat-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+        .stat-name {
+            width: 80px;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .stat-bar-bg {
+            flex: 1;
+            height: 8px;
+            background: rgba(0, 50, 60, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-bar-fill {
+            height: 100%;
+            transition: width 0.3s;
+            position: relative;
+        }
+        .stat-bar-fill.hero-1 { background: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
+        .stat-bar-fill.hero-2 { background: var(--neon-purple); box-shadow: 0 0 10px var(--neon-purple); }
+        .stat-bar-fill.hero-3 { background: var(--neon-amber); box-shadow: 0 0 10px var(--neon-amber); }
+        .stat-bar-fill.hero-4 { background: var(--neon-red); box-shadow: 0 0 10px var(--neon-red); }
+        .stat-bar-fill.blended { 
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        .stat-value {
+            width: 30px;
+            text-align: right;
+            font-size: 12px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        .asset-card {
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            background: rgba(0, 20, 30, 0.5);
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .asset-card.deleting {
+            animation: delete-card 0.5s ease-out forwards;
+            pointer-events: none;
+        }
+        @keyframes delete-card {
+            0% { 
+                opacity: 1; 
+                transform: scale(1);
+                filter: brightness(1);
+            }
+            50% {
+                filter: brightness(2) hue-rotate(90deg);
+                border-color: var(--neon-red);
+                box-shadow: 0 0 30px var(--neon-red);
+            }
+            100% { 
+                opacity: 0; 
+                transform: scale(0.8) translateY(-20px);
+                filter: brightness(0);
+                height: 0;
+                padding: 0;
+                margin: 0;
+            }
+        }
+        .asset-card:hover {
+            border-color: var(--neon-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.2);
+        }
+        .asset-card.selected {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(10, 255, 0, 0.3);
+        }
+        .asset-card.comparing {
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 20px rgba(188, 19, 254, 0.3);
+        }
+        .asset-card.synergy-match {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 30px rgba(10, 255, 0, 0.4);
+            animation: pulse-synergy 2s infinite;
+        }
+        @keyframes pulse-synergy {
+            0%, 100% { box-shadow: 0 0 20px rgba(10, 255, 0, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(10, 255, 0, 0.7); }
+        }
+        .instructions-panel {
+            background: rgba(255, 170, 0, 0.1);
+            border: 1px solid var(--neon-amber);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            font-size: 12px;
+        }
+        input, textarea, select {
+            background: rgba(0, 20, 30, 0.8);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            color: var(--neon-blue);
+            font-family: 'Share Tech Mono', monospace;
+            padding: 0.5rem;
+            outline: none;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+        }
+        input:disabled, select:disabled, textarea:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(0, 20, 30, 0.4);
+        }
+        .role-tag {
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            padding: 0.25rem 0.75rem;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            display: inline-block;
+            margin: 0.25rem;
+        }
+        .role-tag:hover {
+            border-color: var(--neon-blue);
+            background: rgba(0, 243, 255, 0.1);
+        }
+        .role-tag.selected {
+            background: var(--neon-blue);
+            color: #000;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+        .upload-zone {
+            border: 2px dashed rgba(0, 243, 255, 0.3);
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .upload-zone:hover {
+            border-color: var(--neon-blue);
+            background: rgba(0, 243, 255, 0.05);
+        }
+        .upload-zone.has-image {
+            border-style: solid;
+            border-color: var(--neon-green);
+        }
+        .upload-zone img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: sepia(100%) hue-rotate(180deg) saturate(1.5);
+        }
+        .ability-card {
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            background: rgba(0, 30, 40, 0.5);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--dark-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 3px; }
+        .synergy-score {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green);
+        }
+        .synergy-bar {
+            height: 4px;
+            background: rgba(0, 243, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .synergy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-green));
+            transition: width 0.5s;
+        }
+        .squad-card {
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            background: rgba(0, 20, 30, 0.6);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        .squad-card:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+        .hidden { display: none !important; }
+        .squad-slot-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0, 243, 255, 0.2);
+            flex-wrap: wrap;
+        }
+        .matrix-svg polygon {
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes count-up {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-count {
+            animation: count-up 0.3s ease-out;
+        }
+        .scanline-transition {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 243, 255, 0.03) 2px,
+                rgba(0, 243, 255, 0.03) 4px
+            );
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .scanline-transition.active {
+            opacity: 1;
+            animation: scanline-move 0.5s linear;
+        }
+        @keyframes scanline-move {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .mode-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 20, 30, 0.8);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .mode-toggle:hover {
+            border-color: var(--neon-blue);
+        }
+        .toggle-slider {
+            width: 40px;
+            height: 20px;
+            background: rgba(0, 243, 255, 0.2);
+            border-radius: 10px;
+            position: relative;
+            transition: all 0.3s;
+        }
+        .toggle-slider::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: var(--neon-blue);
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        .mode-toggle.power-mode .toggle-slider {
+            background: rgba(255, 170, 0, 0.2);
+        }
+        .mode-toggle.power-mode .toggle-slider::after {
+            left: 22px;
+            background: var(--neon-amber);
+            box-shadow: 0 0 10px var(--neon-amber);
+        }
+        .toggle-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .mode-toggle.power-mode .toggle-label {
+            color: var(--neon-amber);
+        }
+        .detail-toggle {
+            cursor: pointer;
+            font-size: 18px;
+            opacity: 0.7;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+        .detail-toggle:hover {
+            opacity: 1;
+            transform: scale(1.2);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .breakdown-section {
+            background: rgba(0, 20, 30, 0.6);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            padding: 1rem;
+            border-radius: 4px;
+        }
+        .breakdown-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+            padding-bottom: 0.5rem;
+        }
+        .stat-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin: 2px;
+            border: 1px solid;
+        }
+        .stat-pill.complement {
+            background: rgba(10, 255, 0, 0.1);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+        .stat-pill.conflict {
+            background: rgba(255, 0, 60, 0.1);
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+        }
+        .stat-pill.overlap {
+            background: rgba(255, 170, 0, 0.1);
+            border-color: var(--neon-amber);
+            color: var(--neon-amber);
+        }
+        .matchmaker-result {
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            background: rgba(0, 20, 30, 0.6);
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .matchmaker-result:hover {
+            border-color: var(--neon-green);
+            transform: translateX(5px);
+        }
+        .matchmaker-result::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--neon-green);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .matchmaker-result:hover::before {
+            opacity: 1;
+        }
+        .compatibility-preview {
+            display: flex;
+            gap: 5px;
+            margin-top: 0.5rem;
+            font-size: 9px;
+        }
+        .compatibility-item {
+            padding: 2px 6px;
+            border-radius: 2px;
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+        }
+        .filter-section {
+            background: rgba(0, 20, 30, 0.4);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+        .role-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin: 2px;
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            background: rgba(0, 243, 255, 0.1);
+        }
+        .connection-status {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            font-size: 10px;
+            border-radius: 4px;
+            z-index: 10001;
+            transition: all 0.3s;
+        }
+        .connection-status.online {
+            background: rgba(10, 255, 0, 0.2);
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+        }
+        .connection-status.offline {
+            background: rgba(255, 170, 0, 0.2);
+            border: 1px solid var(--neon-amber);
+            color: var(--neon-amber);
+        }
+        .connection-status.error {
+            background: rgba(255, 0, 60, 0.2);
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+        }
+        .login-selection {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        .login-option {
+            border: 1px solid var(--neon-blue);
+            background: rgba(0, 243, 255, 0.05);
+            padding: 20px 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            min-width: 150px;
+        }
+        .login-option:hover {
+            background: rgba(0, 243, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+        .login-option.admin {
+            border-color: var(--neon-red);
+        }
+        .login-option.admin:hover {
+            background: rgba(255, 0, 60, 0.2);
+            box-shadow: 0 0 20px rgba(255, 0, 60, 0.3);
+        }
+        .login-option .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .login-option .label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+        .login-option.admin .label {
+            color: var(--neon-red);
+        }
+        .back-btn {
+            margin-top: 20px;
+            color: var(--neon-blue);
+            cursor: pointer;
+            font-size: 12px;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        .back-btn:hover {
+            opacity: 1;
+        }
+        .agent-hidden {
+            display: none !important;
+        }
+        .agent-blur {
+            filter: blur(4px);
+            user-select: none;
+            pointer-events: none;
+        }
+        .agent-restricted {
+            position: relative;
+        }
+        .agent-restricted::after {
+            content: '[RESTRICTED]';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px 20px;
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+        .sync-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-left: 8px;
+            animation: pulse 2s infinite;
+        }
+        .sync-indicator.syncing {
+            background: var(--neon-amber);
+        }
+        .sync-indicator.synced {
+            background: var(--neon-green);
+            animation: none;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .agent-view-only {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        .agent-view-text {
+            color: var(--neon-amber);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--dark-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00c4cc; }
+        
+        /* Sync notification */
+        .sync-notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: rgba(10, 255, 0, 0.1);
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 11px;
+            z-index: 10000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        .sync-notification.show {
+            transform: translateX(0);
+        }
+        
+        /* Debug panel */
+        .debug-panel {
+            position: fixed;
+            bottom: 40px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--neon-red);
+            padding: 10px;
+            font-size: 10px;
+            max-width: 300px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10000;
+            display: none;
+        }
+        .debug-panel.show {
+            display: block;
+        }
+
+        /* Error display */
+        .error-banner {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 0, 60, 0.2);
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            padding: 15px 25px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 10000;
+            display: none;
+            max-width: 80%;
+            text-align: center;
+        }
+        .error-banner.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown {
+            from { transform: translate(-50%, -100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="crt">
+    <div id="sync-notification" class="sync-notification">DATA SYNCHRONIZED</div>
+    <div id="error-banner" class="error-banner"></div>
+    <div id="debug-panel" class="debug-panel"></div>
+    <div id="connection-status" class="connection-status offline">INITIALIZING...</div>
+    <div class="scanline-transition" id="scanline-overlay"></div>
+    <div id="loading-screen">
+        <div class="logo-container" style="position: relative; width: 300px; height: 300px; margin-bottom: 2rem;">
+            <div class="hex-border"></div>
+            <div class="hex-border"></div>
+            <div class="hex-border"></div>
+            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                <div class="logo-text glitch-text" data-text="DAEDALUS<br>PROTOCOL">DAEDALUS<br>PROTOCOL</div>
+            </div>
+        </div>
+        <div class="loading-bar-container">
+            <div class="loading-bar" id="loading-bar"></div>
+        </div>
+        <div class="loading-text" id="loading-text">INITIALIZING NEURAL UPLINK...</div>
+        <div style="margin-top: 2rem; font-size: 10px; opacity: 0.5; letter-spacing: 2px;">SECURE CONNECTION REQUIRED // ENCRYPTION: QUANTUM-256</div>
+    </div>
+    <div id="password-screen">
+        <div class="password-box" id="login-selection">
+            <div class="text-center mb-6">
+                <div class="text-2xl mb-2 glitch-text" data-text="SELECT_ACCESS_LEVEL" style="font-family: 'Orbitron'; letter-spacing: 4px;">SELECT_ACCESS_LEVEL</div>
+                <div class="text-xs opacity-70">AUTHENTICATION_REQUIRED</div>
+            </div>
+            <div class="login-selection">
+                <div class="login-option admin" onclick="selectLoginType('admin')">
+                    <div class="icon">🔴</div>
+                    <div class="label">ADMIN</div>
+                    <div class="text-[10px] opacity-50 mt-2">FULL_ACCESS</div>
+                </div>
+                <div class="login-option" onclick="selectLoginType('agent')">
+                    <div class="icon">🔵</div>
+                    <div class="label">AGENT</div>
+                    <div class="text-[10px] opacity-50 mt-2">READ_ONLY</div>
+                </div>
+            </div>
+        </div>
+        <div class="password-box hidden" id="password-input-section">
+            <div class="text-center mb-6">
+                <div class="text-2xl mb-2 glitch-text" id="login-title" data-text="ADMIN_AUTH" style="font-family: 'Orbitron'; letter-spacing: 4px;">ADMIN_AUTH</div>
+                <div class="text-xs opacity-70" id="login-subtitle">LEVEL_5_CLEARANCE_MANDATORY</div>
+            </div>
+            <div class="flex justify-center">
+                <input type="password" id="password-input" class="password-input" placeholder="••••••" maxlength="10">
+            </div>
+            <div class="mt-6 text-center">
+                <button onclick="checkPassword()" class="btn-cyber w-full">VERIFY_IDENTITY</button>
+                <div class="back-btn" onclick="backToLoginSelection()">← BACK_TO_SELECTION</div>
+                <div id="access-denied" class="mt-4 text-red-500 text-xs tracking-widest hidden">ACCESS_DENIED // INVALID_CREDENTIALS</div>
+            </div>
+        </div>
+    </div>
+    <div id="app-container">
+        <header class="border-b border-cyan-900/50 bg-black/40 p-4 flex justify-between items-center sticky top-0 z-50">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 border border-cyan-500/50 flex items-center justify-center bg-cyan-900/20">
+                    <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-['Orbitron'] text-xl tracking-widest text-cyan-400 glitch-text" data-text="DAEDALUS PROTOCOL">DAEDALUS PROTOCOL</h1>
+                    <div class="text-[10px] text-cyan-600 tracking-[0.3em]">JAPAN_METAHUMAN_COMMAND</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="text-right">
+                    <div class="text-[10px] text-gray-500">ACTIVE_ASSETS</div>
+                    <div class="text-2xl font-['Orbitron'] text-cyan-400 animate-count" id="header-asset-count">0</div>
+                </div>
+                <div class="text-right" id="user-role-display">
+                    <div class="text-[10px] text-gray-500">ACCESS_LEVEL</div>
+                    <div class="text-sm font-['Orbitron'] text-cyan-400" id="current-role">ADMIN</div>
+                </div>
+                <button onclick="lockSystem()" class="text-red-500 hover:text-red-400 text-xs tracking-widest">[LOCK]</button>
+            </div>
+        </header>
+        <nav class="border-b border-cyan-900/30 bg-black/20 p-2 flex gap-4 px-6">
+            <button onclick="showView('map')" class="btn-cyber" id="nav-map" style="flex: 0 1 auto; min-width: 120px;">[MAP]</button>
+            <button onclick="showView('registry')" class="btn-cyber" id="nav-registry" style="flex: 0 1 auto; min-width: 120px;">[REGISTRY]</button>
+            <button onclick="showView('squads')" class="btn-cyber admin-only" id="nav-squads" style="flex: 0 1 auto; min-width: 120px;">[SQUADS]</button>
+            <div class="flex-1"></div>
+            <button onclick="createNewAsset()" class="btn-cyber btn-amber admin-only" id="btn-new-asset" style="flex: 0 1 auto; min-width: 140px;">[+ NEW ASSET]</button>
+        </nav>
+        <main class="p-6 max-w-[1600px] mx-auto">
+            <section id="view-map" class="view-section space-y-4">
+                <div class="flex justify-between items-end mb-2">
+                    <div>
+                        <h2 class="text-2xl font-['Orbitron'] tracking-wider text-cyan-400">JAPAN_REGIONAL_COMMAND</h2>
+                        <p class="text-xs text-gray-500 mt-1">SELECT_REGION_TO_DEPLOY_ASSETS // HOVER_FOR_TACTICAL_DATA</p>
+                    </div>
+                    <div class="text-xs text-cyan-600 bg-cyan-900/20 px-4 py-2 rounded border border-cyan-900/50">CLICK_REGION_TO_VIEW_ASSIGNED_OPERATIVES</div>
+                </div>
+                <div class="panel rounded-lg overflow-hidden">
+                    <div class="map-container" id="japan-map-container">
+                        <svg class="japan-map w-full h-full" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet">
+                            <defs>
+                                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(0,243,255,0.1)" stroke-width="0.5"/>
+                                </pattern>
+                            </defs>
+                            <rect width="800" height="600" fill="url(#grid)"/>
+                            <path id="region-sector1" class="region-path" d="M 520,50 L 600,30 L 650,80 L 620,150 L 550,140 L 500,100 Z" onclick="selectRegion('sector1')" onmouseenter="showRegionStats('sector1')" onmouseleave="hideRegionStats()"/>
+                            <path id="region-sector2" class="region-path" d="M 500,100 L 550,140 L 520,200 L 480,250 L 450,220 L 460,150 Z" onclick="selectRegion('sector2')" onmouseenter="showRegionStats('sector2')" onmouseleave="hideRegionStats()"/>
+                            <path id="region-command" class="region-path" d="M 450,220 L 480,250 L 470,300 L 420,320 L 400,280 L 430,230 Z" onclick="selectRegion('command')" onmouseenter="showRegionStats('command')" onmouseleave="hideRegionStats()"/>
+                            <path id="region-sector3" class="region-path" d="M 400,280 L 420,320 L 380,380 L 320,360 L 340,300 L 380,270 Z" onclick="selectRegion('sector3')" onmouseenter="showRegionStats('sector3')" onmouseleave="hideRegionStats()"/>
+                            <path id="region-sector4" class="region-path" d="M 320,360 L 380,380 L 360,440 L 300,450 L 280,400 L 300,370 Z" onclick="selectRegion('sector4')" onmouseenter="showRegionStats('sector4')" onmouseleave="hideRegionStats()"/>
+                            <path id="region-sector5" class="region-path" d="M 280,400 L 300,450 L 250,520 L 180,500 L 150,420 L 220,380 Z" onclick="selectRegion('sector5')" onmouseenter="showRegionStats('sector5')" onmouseleave="hideRegionStats()"/>
+                            <line x1="550" y1="140" x2="520" y2="200" stroke="rgba(0,243,255,0.3)" stroke-width="1" stroke-dasharray="5,5"/>
+                            <line x1="520" y1="200" x2="480" y2="250" stroke="rgba(0,243,255,0.3)" stroke-width="1" stroke-dasharray="5,5"/>
+                            <line x1="480" y1="250" x2="470" y2="300" stroke="rgba(0,243,255,0.3)" stroke-width="1" stroke-dasharray="5,5"/>
+                            <line x1="470" y1="300" x2="420" y2="320" stroke="rgba(0,243,255,0.3)" stroke-width="1" stroke-dasharray="5,5"/>
+                        </svg>
+                        <div class="region-label" style="left: 65%; top: 12%;">SECTOR 1</div>
+                        <div class="region-label" style="left: 62%; top: 30%;">SECTOR 2</div>
+                        <div class="region-label" style="left: 52%; top: 48%; border-color: var(--neon-green); color: var(--neon-green);">COMMAND CENTER</div>
+                        <div class="region-label" style="left: 42%; top: 55%;">SECTOR 3</div>
+                        <div class="region-label" style="left: 38%; top: 70%;">SECTOR 4</div>
+                        <div class="region-label" style="left: 25%; top: 82%;">SECTOR 5</div>
+                        <div id="tooltip-sector1" class="region-stats" style="left: 65%; top: 20%;">
+                            <div class="text-cyan-400 font-bold mb-1">SECTOR_1</div>
+                            <div>Assets: <span class="text-white" id="count-sector1">0</span></div>
+                        </div>
+                        <div id="tooltip-sector2" class="region-stats" style="left: 62%; top: 38%;">
+                            <div class="text-cyan-400 font-bold mb-1">SECTOR_2</div>
+                            <div>Assets: <span class="text-white" id="count-sector2">0</span></div>
+                        </div>
+                        <div id="tooltip-command" class="region-stats" style="left: 55%; top: 52%;">
+                            <div class="text-green-400 font-bold mb-1">COMMAND_CENTER</div>
+                            <div>Assets: <span class="text-white" id="count-command">0</span></div>
+                        </div>
+                        <div id="tooltip-sector3" class="region-stats" style="left: 45%; top: 58%;">
+                            <div class="text-cyan-400 font-bold mb-1">SECTOR_3</div>
+                            <div>Assets: <span class="text-white" id="count-sector3">0</span></div>
+                        </div>
+                        <div id="tooltip-sector4" class="region-stats" style="left: 40%; top: 75%;">
+                            <div class="text-cyan-400 font-bold mb-1">SECTOR_4</div>
+                            <div>Assets: <span class="text-white" id="count-sector4">0</span></div>
+                        </div>
+                        <div id="tooltip-sector5" class="region-stats" style="left: 28%; top: 85%;">
+                            <div class="text-cyan-400 font-bold mb-1">SECTOR_5</div>
+                            <div>Assets: <span class="text-white" id="count-sector5">0</span></div>
+                        </div>
+                        <div class="absolute bottom-4 left-4 bg-black/90 border border-cyan-900/50 p-4 max-w-sm">
+                            <div class="text-xs text-cyan-400 mb-2 border-b border-cyan-900/50 pb-1">// COMMAND_STATUS</div>
+                            <div class="space-y-1 text-[10px]">
+                                <div class="flex justify-between"><span class="text-gray-500">TOTAL_ASSETS:</span><span class="text-cyan-400" id="map-total-assets">0</span></div>
+                                <div class="flex justify-between"><span class="text-gray-500">REGIONS_ACTIVE:</span><span class="text-cyan-400">6</span></div>
+                                <div class="flex justify-between"><span class="text-gray-500">SYNC_STATUS:</span><span class="text-cyan-400" id="sync-status-text">CONNECTING...</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="region-detail" class="hidden panel rounded-lg p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="text-xl font-['Orbitron'] text-cyan-400" id="region-title">REGION_NAME</h3>
+                            <p class="text-xs text-gray-500 mt-1" id="region-subtitle">SECTOR_INFORMATION</p>
+                        </div>
+                        <button onclick="closeRegionDetail()" class="btn-cyber" style="flex: 0 0 auto; min-width: 80px;">[CLOSE]</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="region-assets"></div>
+                    <div class="mt-4 p-4 border border-dashed border-cyan-900/50 rounded text-center admin-only">
+                        <button onclick="assignAssetToRegion()" class="btn-cyber btn-amber" style="flex: 0 1 auto; min-width: 200px;">[+ ASSIGN_ASSET_TO_THIS_REGION]</button>
+                    </div>
+                </div>
+            </section>
+            <section id="view-registry" class="view-section hidden space-y-4">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h2 class="text-2xl font-['Orbitron'] tracking-wider text-cyan-400">ASSET_REGISTRY</h2>
+                        <p class="text-xs text-gray-500 mt-1 admin-only">CLICK_ASSET_TO_EDIT // CLICK_DELETE_TO_REMOVE</p>
+                        <p class="text-xs text-gray-500 mt-1 agent-only">VIEW_ONLY_ACCESS // CLICK_TO_VIEW_PROFILE</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="filter-region" class="text-xs bg-black/50 border border-cyan-900/50" onchange="filterAssets()">
+                            <option value="all">ALL_REGIONS</option>
+                            <option value="sector1">SECTOR 1</option>
+                            <option value="sector2">SECTOR 2</option>
+                            <option value="command">COMMAND CENTER</option>
+                            <option value="sector3">SECTOR 3</option>
+                            <option value="sector4">SECTOR 4</option>
+                            <option value="sector5">SECTOR 5</option>
+                            <option value="unassigned">UNASSIGNED</option>
+                        </select>
+                        <input type="text" id="search-assets" placeholder="[SEARCH_CODENAME...]" class="text-xs w-48" onkeyup="filterAssets()">
+                    </div>
+                </div>
+                <div id="asset-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+            </section>
+            <section id="view-squads" class="view-section hidden space-y-4">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h2 class="text-2xl font-['Orbitron'] tracking-wider text-cyan-400">SQUAD_COMPOSITION</h2>
+                        <p class="text-xs text-gray-500 mt-1">TEAM_BUILDER // SELECT_MULTIPLE_OPERATIVES_TO_ANALYZE</p>
+                    </div>
+                    <div class="mode-toggle" id="mode-toggle" onclick="toggleMode()">
+                        <span class="toggle-label">COMPLEMENTARY</span>
+                        <div class="toggle-slider"></div>
+                        <span class="toggle-label" style="opacity: 0.5;">POWER</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-3 panel rounded-lg p-4">
+                        <div class="panel-header mb-4">
+                            <span>AVAILABLE_OPERATIVES</span>
+                            <span class="text-xs text-gray-500">CLICK_TO_ADD</span>
+                        </div>
+                        <div class="space-y-2 max-h-[500px] overflow-y-auto" id="squad-hero-list"></div>
+                    </div>
+                    <div class="lg:col-span-5 panel rounded-lg p-4">
+                        <div class="panel-header mb-4">
+                            <span>TEAM_BUILDER</span>
+                            <span class="text-xs text-gray-500" id="squad-count">0/4 MEMBERS</span>
+                        </div>
+                        <div class="space-y-3 mb-4" id="squad-slots-container"></div>
+                        <div class="squad-slot-controls">
+                            <button onclick="addSquadSlot()" class="btn-cyber btn-amber" id="add-slot-btn" disabled>[+ ADD]</button>
+                            <button onclick="openMatchmaker()" class="btn-cyber btn-purple" id="matchmaker-btn" disabled>[🤖 MATCH]</button>
+                            <button onclick="findComplementaryMember()" class="btn-cyber btn-green" id="complement-btn" disabled>[🔍 FIND]</button>
+                            <button onclick="saveCurrentSquad()" class="btn-cyber" id="save-squad-btn" disabled>[SAVE]</button>
+                            <button onclick="clearAllSquadSlots()" class="btn-cyber btn-red">[CLEAR]</button>
+                        </div>
+                        <div id="synergy-display" class="hidden p-3 border border-green-900/50 bg-green-900/10 rounded mt-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center">
+                                    <span class="text-[10px] text-gray-500 uppercase mr-2">TEAM_SYNERGY</span>
+                                    <span class="detail-toggle" onclick="openSynergyBreakdown()" title="View Detailed Breakdown">🔍</span>
+                                </div>
+                                <span class="synergy-score" id="synergy-score-value">0%</span>
+                            </div>
+                            <div class="synergy-bar">
+                                <div class="synergy-fill" id="synergy-bar-fill" style="width: 0%"></div>
+                            </div>
+                            <div class="text-[10px] text-gray-400 mt-2" id="synergy-reason">Add operatives to calculate synergy</div>
+                            <div class="text-[10px] text-cyan-400 mt-1" id="raw-power-display"></div>
+                        </div>
+                        <div id="squad-individual-stats" class="space-y-3 border-t border-cyan-900/30 pt-3 mt-4 hidden">
+                            <div class="text-[10px] text-gray-500 uppercase tracking-wider">Individual Stats</div>
+                            <div id="squad-stats-container"></div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 panel rounded-lg p-4">
+                        <div class="panel-header mb-4">
+                            <span>SQUAD_MATRIX</span>
+                            <span class="text-xs text-gray-500">VISUAL_ANALYSIS</span>
+                        </div>
+                        <div id="matrix-display" class="hidden">
+                            <div class="blended-matrix mb-4">
+                                <svg viewBox="0 0 300 300" class="w-full h-full matrix-svg">
+                                    <g opacity="0.2">
+                                        <polygon points="150,30 255,90 255,210 150,270 45,210 45,90" fill="none" stroke="#00f3ff" stroke-width="1"/>
+                                        <polygon points="150,60 225,105 225,195 150,240 75,195 75,105" fill="none" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="150" y1="30" x2="150" y2="150" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="255" y1="90" x2="150" y2="150" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="255" y1="210" x2="150" y2="150" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="150" y1="270" x2="150" y2="150" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="45" y1="210" x2="150" y2="150" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="45" y1="90" x2="150" y2="150" stroke="#00f3ff" stroke-width="0.5"/>
+                                    </g>
+                                    <text x="150" y="20" text-anchor="middle" fill="#00f3ff" font-size="9" font-family="Orbitron">DEF</text>
+                                    <text x="265" y="85" text-anchor="start" fill="#00f3ff" font-size="9" font-family="Orbitron">MOB</text>
+                                    <text x="265" y="220" text-anchor="start" fill="#00f3ff" font-size="9" font-family="Orbitron">CHA</text>
+                                    <text x="150" y="290" text-anchor="middle" fill="#00f3ff" font-size="9" font-family="Orbitron">INT</text>
+                                    <text x="35" y="220" text-anchor="end" fill="#00f3ff" font-size="9" font-family="Orbitron">WILL</text>
+                                    <text x="35" y="85" text-anchor="end" fill="#00f3ff" font-size="9" font-family="Orbitron">ATK</text>
+                                    <g id="hero-polygons"></g>
+                                    <polygon id="squad-poly-avg" points="150,120 210,126 210,174 150,180 90,174 90,126" fill="rgba(255,255,255,0.1)" stroke="#fff" stroke-width="2" stroke-dasharray="5,5"/>
+                                </svg>
+                            </div>
+                            <div class="matrix-legend mb-4" id="matrix-legend"></div>
+                        </div>
+                        <div id="squad-analysis-text" class="text-xs text-gray-500 text-center py-8">Select operatives to generate squad analysis</div>
+                        <div id="squad-recommendation" class="hidden text-xs p-3 bg-cyan-900/20 border border-cyan-900/50 rounded whitespace-pre-line"></div>
+                    </div>
+                </div>
+                <div class="panel rounded-lg p-6 mt-6">
+                    <div class="panel-header mb-4">
+                        <span>SAVED_SQUADS</span>
+                        <span class="text-xs text-gray-500">LOAD_OR_DELETE_TEAMS</span>
+                    </div>
+                    <div id="saved-squads-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="text-center py-8 text-gray-500 text-sm col-span-full">NO_SQUADS_SAVED</div>
+                    </div>
+                </div>
+            </section>
+            <section id="view-editor" class="view-section hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-xl font-['Orbitron'] tracking-wider text-cyan-400" id="editor-title">NEW_ASSET_REGISTRATION</h2>
+                        <div class="text-xs text-gray-500 mt-1">ID: <span id="asset-id" class="text-cyan-400">PENDING</span></div>
+                    </div>
+                    <div class="flex gap-2" id="editor-actions">
+                        <button onclick="saveAsset()" class="btn-cyber admin-only" style="flex: 0 1 auto; min-width: 120px;">[SAVE]</button>
+                        <button onclick="exportAsset()" class="btn-cyber btn-amber" style="flex: 0 1 auto; min-width: 140px;">[EXPORT]</button>
+                        <button onclick="cancelEdit()" class="btn-cyber btn-red admin-only" style="flex: 0 1 auto; min-width: 100px;">[ABORT]</button>
+                        <button onclick="showView('registry')" class="btn-cyber agent-only" style="flex: 0 1 auto; min-width: 100px;">[BACK]</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="space-y-6">
+                        <div class="panel rounded-lg p-4">
+                            <div class="panel-header mb-4">VISUAL_RECORD</div>
+                            <div class="upload-zone rounded" id="photo-zone" onclick="document.getElementById('photo-input').click()">
+                                <img id="asset-photo" class="hidden absolute inset-0 w-full h-full object-cover" alt="Asset Photo">
+                                <div id="photo-placeholder" class="text-center">
+                                    <div class="text-4xl mb-2">📷</div>
+                                    <div class="text-xs text-gray-500">CLICK_TO_UPLOAD</div>
+                                    <div class="text-[10px] text-gray-600 mt-1">RECOMMENDED: 400x400px</div>
+                                </div>
+                            </div>
+                            <input type="file" id="photo-input" accept="image/*" class="hidden" onchange="handlePhoto(event)">
+                            <div class="mt-2 text-[10px] text-gray-500">IMG_ID: <span id="img-id" class="text-cyan-400">NULL</span></div>
+                        </div>
+                        <div class="panel rounded-lg p-4">
+                            <div class="panel-header mb-4">IDENTIFICATION</div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1">Codename</label>
+                                    <input type="text" id="input-name" class="w-full text-sm admin-editable" placeholder="ENTER_CODENAME">
+                                </div>
+                                <div class="admin-only">
+                                    <label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1">Real Name</label>
+                                    <input type="text" id="input-realname" class="w-full text-sm" placeholder="[OPTIONAL]">
+                                </div>
+                                <div class="admin-only">
+                                    <label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1">Age</label>
+                                    <input type="number" id="input-age" class="w-full text-sm" placeholder="00">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1">Region Assignment</label>
+                                    <select id="input-region" class="w-full text-sm admin-editable">
+                                        <option value="unassigned">UNASSIGNED</option>
+                                        <option value="sector1">SECTOR 1</option>
+                                        <option value="sector2">SECTOR 2</option>
+                                        <option value="command">COMMAND CENTER</option>
+                                        <option value="sector3">SECTOR 3</option>
+                                        <option value="sector4">SECTOR 4</option>
+                                        <option value="sector5">SECTOR 5</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="panel rounded-lg p-4">
+                            <div class="panel-header mb-4">CLASSIFICATION</div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1">Clearance Level</label>
+                                    <select id="input-clearance" class="w-full text-sm admin-editable">
+                                        <option value="1">LEVEL_1</option>
+                                        <option value="2">LEVEL_2</option>
+                                        <option value="3">LEVEL_3</option>
+                                        <option value="4" selected>LEVEL_4</option>
+                                        <option value="5">LEVEL_5</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1">Threat Level</label>
+                                    <select id="input-threat" class="w-full text-sm admin-editable">
+                                        <option value="alpha">ALPHA</option>
+                                        <option value="beta">BETA</option>
+                                        <option value="gamma" selected>GAMMA</option>
+                                        <option value="delta">DELTA</option>
+                                        <option value="omega">OMEGA</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel rounded-lg p-4 admin-only">
+                            <div class="panel-header mb-4">ROLE_CLASSIFICATION [MAX_2]</div>
+                            <div class="flex flex-wrap">
+                                <span class="role-tag" data-role="tank" onclick="toggleRole(this)">TANK</span>
+                                <span class="role-tag" data-role="assault" onclick="toggleRole(this)">ASSAULT</span>
+                                <span class="role-tag" data-role="speed" onclick="toggleRole(this)">SPEED</span>
+                                <span class="role-tag" data-role="support" onclick="toggleRole(this)">SUPPORT</span>
+                                <span class="role-tag" data-role="medic" onclick="toggleRole(this)">MEDIC</span>
+                                <span class="role-tag" data-role="sniper" onclick="toggleRole(this)">SNIPER</span>
+                                <span class="role-tag" data-role="intel" onclick="toggleRole(this)">INTEL</span>
+                                <span class="role-tag" data-role="recon" onclick="toggleRole(this)">RECON</span>
+                                <span class="role-tag" data-role="stealth" onclick="toggleRole(this)">STEALTH</span>
+                                <span class="role-tag" data-role="defense" onclick="toggleRole(this)">DEFENSE</span>
+                            </div>
+                        </div>
+                        <div class="panel rounded-lg p-4 admin-only">
+                            <div class="panel-header mb-4 flex justify-between items-center">
+                                <span>ABILITIES</span>
+                                <button onclick="addAbility()" class="btn-cyber text-[10px] py-1 px-2" style="flex: 0 0 auto; min-width: 60px;">[+ ADD]</button>
+                            </div>
+                            <div id="ability-list" class="space-y-2">
+                                <div class="ability-card">
+                                    <input type="text" class="w-full bg-transparent border-b border-cyan-900/50 text-sm mb-1 focus:border-cyan-400 outline-none" placeholder="ABILITY_NAME">
+                                    <input type="text" class="w-full bg-transparent text-[10px] opacity-70 outline-none" placeholder="Description...">
+                                    <button onclick="this.parentElement.remove()" class="absolute top-1 right-1 text-[10px] text-red-500 hover:text-red-400">[X]</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel rounded-lg p-4 admin-only">
+                            <div class="panel-header mb-4">BACKGROUND</div>
+                            <textarea id="input-bio" rows="6" class="w-full text-sm resize-none" placeholder="Enter operative background..."></textarea>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="panel rounded-lg p-4">
+                            <div class="panel-header mb-4">STAT_MATRIX [6_AXES]</div>
+                            <div class="flex justify-center mb-4">
+                                <svg width="200" height="200" viewBox="0 0 200 200">
+                                    <g opacity="0.3">
+                                        <polygon points="100,30 160,60 160,140 100,170 40,140 40,60" fill="none" stroke="#00f3ff" stroke-width="1"/>
+                                        <polygon points="100,50 140,70 140,130 100,150 60,130 60,70" fill="none" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="100" y1="30" x2="100" y2="100" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="160" y1="60" x2="100" y2="100" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="160" y1="140" x2="100" y2="100" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="100" y1="170" x2="100" y2="100" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="40" y1="140" x2="100" y2="100" stroke="#00f3ff" stroke-width="0.5"/>
+                                        <line x1="40" y1="60" x2="100" y2="100" stroke="#00f3ff" stroke-width="0.5"/>
+                                    </g>
+                                    <text x="100" y="20" text-anchor="middle" fill="#00f3ff" font-size="8" font-family="Orbitron">DEF</text>
+                                    <text x="170" y="55" text-anchor="start" fill="#00f3ff" font-size="8" font-family="Orbitron">MOB</text>
+                                    <text x="170" y="150" text-anchor="start" fill="#00f3ff" font-size="8" font-family="Orbitron">CHA</text>
+                                    <text x="100" y="185" text-anchor="middle" fill="#00f3ff" font-size="8" font-family="Orbitron">INT</text>
+                                    <text x="30" y="150" text-anchor="end" fill="#00f3ff" font-size="8" font-family="Orbitron">WILL</text>
+                                    <text x="30" y="55" text-anchor="end" fill="#00f3ff" font-size="8" font-family="Orbitron">ATK</text>
+                                    <polygon id="radar-poly" points="100,80 130,90 130,110 100,120 70,110 70,90" fill="rgba(0,243,255,0.3)" stroke="#00f3ff" stroke-width="2"/>
+                                </svg>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span>DEFENSE</span>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="modStat('defense', -1)" class="text-red-500 hover:text-red-400 admin-only modstat-btn">[-]</button>
+                                        <span id="val-defense" class="font-['Orbitron'] w-6 text-center">1</span>
+                                        <button onclick="modStat('defense', 1)" class="text-green-500 hover:text-green-400 admin-only modstat-btn">[+]</button>
+                                    </div>
+                                </div>
+                                <div class="h-1 bg-cyan-900/30 rounded overflow-hidden">
+                                    <div id="bar-defense" class="h-full bg-cyan-400 transition-all duration-300" style="width: 10%"></div>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span>MOBILITY</span>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="modStat('mobility', -1)" class="text-red-500 hover:text-red-400 admin-only modstat-btn">[-]</button>
+                                        <span id="val-mobility" class="font-['Orbitron'] w-6 text-center">1</span>
+                                        <button onclick="modStat('mobility', 1)" class="text-green-500 hover:text-green-400 admin-only modstat-btn">[+]</button>
+                                    </div>
+                                </div>
+                                <div class="h-1 bg-cyan-900/30 rounded overflow-hidden">
+                                    <div id="bar-mobility" class="h-full bg-cyan-400 transition-all duration-300" style="width: 10%"></div>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span>CHARISMA</span>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="modStat('charisma', -1)" class="text-red-500 hover:text-red-400 admin-only modstat-btn">[-]</button>
+                                        <span id="val-charisma" class="font-['Orbitron'] w-6 text-center">1</span>
+                                        <button onclick="modStat('charisma', 1)" class="text-green-500 hover:text-green-400 admin-only modstat-btn">[+]</button>
+                                    </div>
+                                </div>
+                                <div class="h-1 bg-cyan-900/30 rounded overflow-hidden">
+                                    <div id="bar-charisma" class="h-full bg-cyan-400 transition-all duration-300" style="width: 10%"></div>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span>INTELLIGENCE</span>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="modStat('intelligence', -1)" class="text-red-500 hover:text-red-400 admin-only modstat-btn">[-]</button>
+                                        <span id="val-intelligence" class="font-['Orbitron'] w-6 text-center">1</span>
+                                        <button onclick="modStat('intelligence', 1)" class="text-green-500 hover:text-green-400 admin-only modstat-btn">[+]</button>
+                                    </div>
+                                </div>
+                                <div class="h-1 bg-cyan-900/30 rounded overflow-hidden">
+                                    <div id="bar-intelligence" class="h-full bg-cyan-400 transition-all duration-300" style="width: 10%"></div>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span>WILLPOWER</span>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="modStat('willpower', -1)" class="text-red-500 hover:text-red-400 admin-only modstat-btn">[-]</button>
+                                        <span id="val-willpower" class="font-['Orbitron'] w-6 text-center">1</span>
+                                        <button onclick="modStat('willpower', 1)" class="text-green-500 hover:text-green-400 admin-only modstat-btn">[+]</button>
+                                    </div>
+                                </div>
+                                <div class="h-1 bg-cyan-900/30 rounded overflow-hidden">
+                                    <div id="bar-willpower" class="h-full bg-cyan-400 transition-all duration-300" style="width: 10%"></div>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span>ATTACK</span>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="modStat('attack', -1)" class="text-red-500 hover:text-red-400 admin-only modstat-btn">[-]</button>
+                                        <span id="val-attack" class="font-['Orbitron'] w-6 text-center">1</span>
+                                        <button onclick="modStat('attack', 1)" class="text-green-500 hover:text-green-400 admin-only modstat-btn">[+]</button>
+                                    </div>
+                                </div>
+                                <div class="h-1 bg-cyan-900/30 rounded overflow-hidden">
+                                    <div id="bar-attack" class="h-full bg-cyan-400 transition-all duration-300" style="width: 10%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel rounded-lg p-4">
+                            <div class="panel-header mb-4">METADATA</div>
+                            <div class="space-y-2 text-xs text-gray-500">
+                                <div class="flex justify-between">
+                                    <span>CREATED:</span>
+                                    <span id="meta-created" class="text-cyan-400">--</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>MODIFIED:</span>
+                                    <span id="meta-modified" class="text-cyan-400">--</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>STATUS:</span>
+                                    <span class="text-green-400">ACTIVE</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="synergy-breakdown-modal" class="fixed inset-0 bg-black/90 z-[1002] hidden flex items-center justify-center p-4">
+        <div class="panel max-w-3xl w-full max-h-[85vh] flex flex-col rounded-lg border border-cyan-500/30">
+            <div class="panel-header">
+                <span>SYNERGY_BREAKDOWN_ANALYSIS</span>
+                <button onclick="closeSynergyBreakdown()" class="text-red-400 hover:text-red-300">[CLOSE]</button>
+            </div>
+            <div class="p-6 overflow-y-auto">
+                <div id="breakdown-content"></div>
+            </div>
+        </div>
+    </div>
+    <div id="matchmaker-modal" class="fixed inset-0 bg-black/90 z-[1001] hidden flex items-center justify-center p-4">
+        <div class="panel max-w-4xl w-full max-h-[90vh] flex flex-col rounded-lg border border-purple-500/30">
+            <div class="panel-header">
+                <span>DAEDALUS_MATCHMAKER_AI</span>
+                <button onclick="closeMatchmaker()" class="text-red-400 hover:text-red-300">[CLOSE]</button>
+            </div>
+            <div class="p-4 overflow-y-auto">
+                <div class="filter-section mb-4">
+                    <div class="text-xs text-cyan-400 mb-2">// SEARCH_PARAMETERS</div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="text-[10px] text-gray-500 uppercase block mb-1">Required Role</label>
+                            <select id="matchmaker-role-filter" class="w-full text-xs">
+                                <option value="any">ANY_ROLE</option>
+                                <option value="tank">TANK</option>
+                                <option value="assault">ASSAULT</option>
+                                <option value="speed">SPEED</option>
+                                <option value="support">SUPPORT</option>
+                                <option value="medic">MEDIC</option>
+                                <option value="sniper">SNIPER</option>
+                                <option value="intel">INTEL</option>
+                                <option value="recon">RECON</option>
+                                <option value="stealth">STEALTH</option>
+                                <option value="defense">DEFENSE</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-500 uppercase block mb-1">Region</label>
+                            <select id="matchmaker-region-filter" class="w-full text-xs">
+                                <option value="any">ANY_REGION</option>
+                                <option value="sector1">SECTOR 1</option>
+                                <option value="sector2">SECTOR 2</option>
+                                <option value="command">COMMAND CENTER</option>
+                                <option value="sector3">SECTOR 3</option>
+                                <option value="sector4">SECTOR 4</option>
+                                <option value="sector5">SECTOR 5</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-500 uppercase block mb-1">Min Clearance</label>
+                            <select id="matchmaker-clearance-filter" class="w-full text-xs">
+                                <option value="1">LEVEL_1+</option>
+                                <option value="2">LEVEL_2+</option>
+                                <option value="3">LEVEL_3+</option>
+                                <option value="4" selected>LEVEL_4+</option>
+                                <option value="5">LEVEL_5</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <button onclick="runMatchmaker()" class="btn-cyber btn-purple" style="flex: 1;">[🤖 RUN_ANALYSIS]</button>
+                        <button onclick="document.getElementById('matchmaker-role-filter').value='any';document.getElementById('matchmaker-region-filter').value='any';document.getElementById('matchmaker-clearance-filter').value='4'" class="btn-cyber" style="flex: 0 0 auto; min-width: 100px;">[RESET]</button>
+                    </div>
+                </div>
+                <div id="matchmaker-results">
+                    <div class="text-center py-8 text-gray-500 text-sm">
+                        <div class="mb-2">🤖</div>
+                        CONFIGURE_PARAMETERS_AND_RUN_ANALYSIS<br>
+                        TO_FIND_OPTIMAL_TEAM_COMPOSITIONS
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="find-member-modal" class="fixed inset-0 bg-black/90 z-[1001] hidden flex items-center justify-center p-4">
+        <div class="panel max-w-2xl w-full max-h-[80vh] flex flex-col rounded-lg border border-green-500/30">
+            <div class="panel-header">
+                <span>COMPLEMENTARY_MEMBER_FINDER</span>
+                <button onclick="closeFindMember()" class="text-red-400 hover:text-red-300">[CLOSE]</button>
+            </div>
+            <div class="p-4">
+                <div class="text-xs text-gray-400 mb-4">
+                    Finding operatives with complementary stats to cover team weaknesses. High + Low stat combinations = Best synergy.
+                </div>
+                <div id="find-member-list" class="space-y-2 max-h-[60vh] overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+    <div id="export-modal" class="fixed inset-0 bg-black/95 z-[9999] hidden flex items-center justify-center p-4">
+        <div class="panel max-w-2xl w-full p-6 rounded-lg border border-cyan-500/30">
+            <h3 class="text-xl mb-4 font-['Orbitron']">EXPORT_PREVIEW</h3>
+            <div id="export-content" class="bg-black/50 border border-cyan-900/50 p-4 rounded mb-4 max-h-96 overflow-auto"></div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeExport()" class="btn-cyber" style="flex: 0 0 auto; min-width: 80px;">[CLOSE]</button>
+                <button onclick="downloadPNG()" class="btn-cyber btn-amber" style="flex: 0 0 auto; min-width: 120px;">[DOWNLOAD]</button>
+            </div>
+        </div>
+    </div>
+    <script>
+    // ==================== APP STATE ====================
+    const regions = {
+        sector1: { name: "SECTOR 1", subtitle: "NORTHERN_DEFENSE_PERIMETER", color: "cyan" },
+        sector2: { name: "SECTOR 2", subtitle: "EASTERN_MONITORING_STATION", color: "cyan" },
+        command: { name: "COMMAND CENTER", subtitle: "CENTRAL_OPERATIONS_HUB", color: "green" },
+        sector3: { name: "SECTOR 3", subtitle: "MOUNTAIN_INTELLIGENCE_NODE", color: "cyan" },
+        sector4: { name: "SECTOR 4", subtitle: "WESTERN_TACTICAL_CENTER", color: "cyan" },
+        sector5: { name: "SECTOR 5", subtitle: "SOUTHERN_DEFENSE_ZONE", color: "cyan" }
+    };
+
+    let assets = [];
+    let squads = [];
+    let currentAsset = null;
+    let currentRegion = null;
+    let squadSlots = [];
+    let maxSquadSlots = 4;
+    let squadSelectionSlot = 0;
+    let stats = {
+        defense: 1, 
+        mobility: 1, 
+        charisma: 1, 
+        intelligence: 1, 
+        willpower: 1, 
+        attack: 1 
+    };
+    let currentMode = 'complementary';
+    let lastSynergyData = null;
+    let currentUserRole = null;
+    let selectedLoginType = null;
+    let firebaseInitialized = false;
+    let isOnline = false;
+    let unsubscribeAssets = null;
+    let unsubscribeSquads = null;
+
+    const heroColors = ['hero-1', 'hero-2', 'hero-3', 'hero-4'];
+    const heroColorValues = ['#00f3ff', '#bc13fe', '#ffaa00', '#ff003c'];
+
+    // Debug logging
+    function debugLog(message) {
+        console.log(message);
+        const debugPanel = document.getElementById('debug-panel');
+        if (debugPanel) {
+            const entry = document.createElement('div');
+            entry.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+            debugPanel.appendChild(entry);
+            debugPanel.scrollTop = debugPanel.scrollHeight;
+        }
+    }
+
+    // Show error banner
+    function showError(message) {
+        const banner = document.getElementById('error-banner');
+        if (banner) {
+            banner.textContent = message;
+            banner.classList.add('show');
+            setTimeout(() => banner.classList.remove('show'), 5000);
+        }
+        debugLog('ERROR: ' + message);
+    }
+
+    // Toggle debug panel with Ctrl+Shift+D
+    document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+            document.getElementById('debug-panel').classList.toggle('show');
+        }
+    });
+
+    // ==================== FIREBASE INITIALIZATION ====================
+    
+    async function initFirebase() {
+        debugLog('Initializing Firebase...');
+        try {
+            // Wait for Firebase to be initialized from the module script
+            let attempts = 0;
+            while (!window.firebaseDB && attempts < 50) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+                attempts++;
+            }
+            
+            if (!window.firebaseDB) {
+                throw new Error('Firebase failed to initialize after 5 seconds');
+            }
+            
+            firebaseInitialized = true;
+            debugLog('✅ Firebase connected successfully');
+            updateConnectionStatus('online');
+            
+            // Start listening to data
+            setupRealtimeListeners();
+            
+        } catch (error) {
+            debugLog('❌ Firebase initialization error: ' + error.message);
+            console.error('Firebase initialization error:', error);
+            updateConnectionStatus('error');
+            showError('Firebase connection failed. Using local storage fallback.');
+            // Fall back to localStorage
+            loadAssets();
+            loadSquads();
+        }
+    }
+
+    function setupRealtimeListeners() {
+        const { ref, onValue } = window.firebaseFunctions;
+        const db = window.firebaseDB;
+        
+        debugLog('Setting up real-time listeners...');
+        
+        // Listen for assets changes
+        const assetsRef = ref(db, 'assets');
+        unsubscribeAssets = onValue(assetsRef, (snapshot) => {
+            try {
+                const data = snapshot.val();
+                debugLog(`Raw Firebase data received: ${JSON.stringify(data).substring(0, 200)}...`);
+                
+                if (data) {
+                    // Handle both object format (Firebase default) and array format
+                    if (Array.isArray(data)) {
+                        assets = data.filter(item => item !== null);
+                    } else {
+                        // Convert object to array
+                        assets = Object.values(data);
+                    }
+                    
+                    // Ensure willpower stat exists and all required fields
+                    assets.forEach(a => {
+                        if (!a.stats) a.stats = {};
+                        if (!a.stats.willpower) a.stats.willpower = 1;
+                        if (!a.stats.defense) a.stats.defense = 1;
+                        if (!a.stats.mobility) a.stats.mobility = 1;
+                        if (!a.stats.charisma) a.stats.charisma = 1;
+                        if (!a.stats.intelligence) a.stats.intelligence = 1;
+                        if (!a.stats.attack) a.stats.attack = 1;
+                        if (!a.roles) a.roles = [];
+                        if (!a.abilities) a.abilities = [];
+                    });
+                    
+                    debugLog(`Assets processed: ${assets.length} items`);
+                } else {
+                    assets = [];
+                    debugLog('No assets data in Firebase');
+                }
+                
+                // Update all UI components
+                updateAllCounts();
+                
+                // Refresh current view
+                const currentView = document.querySelector('.view-section.active');
+                if (currentView) {
+                    if (currentView.id === 'view-registry') {
+                        renderAssetGrid();
+                    } else if (currentView.id === 'view-squads') {
+                        renderSquadHeroList();
+                    } else if (currentView.id === 'view-map' && currentRegion) {
+                        selectRegion(currentRegion);
+                    }
+                }
+                
+                // Show sync notification
+                showSyncNotification();
+                
+            } catch (error) {
+                debugLog('Error processing assets update: ' + error.message);
+                console.error('Error processing assets update:', error);
+                showError('Error loading assets: ' + error.message);
+            }
+        }, (error) => {
+            debugLog('Assets listener error: ' + error.message);
+            console.error('Assets listener error:', error);
+            updateConnectionStatus('error');
+            showError('Firebase listener failed: ' + error.message);
+        });
+
+        // Listen for squads changes
+        const squadsRef = ref(db, 'squads');
+        unsubscribeSquads = onValue(squadsRef, (snapshot) => {
+            try {
+                const data = snapshot.val();
+                debugLog(`Squads updated: ${data ? Object.keys(data).length : 0} items`);
+                
+                if (data) {
+                    if (Array.isArray(data)) {
+                        squads = data.filter(item => item !== null);
+                    } else {
+                        squads = Object.values(data);
+                    }
+                } else {
+                    squads = [];
+                }
+                
+                if (document.getElementById('view-squads').classList.contains('active')) {
+                    renderSavedSquads();
+                }
+                
+            } catch (error) {
+                debugLog('Error processing squads update: ' + error.message);
+                console.error('Error processing squads update:', error);
+            }
+        }, (error) => {
+            debugLog('Squads listener error: ' + error.message);
+            console.error('Squads listener error:', error);
+        });
+
+        // Listen for connection state
+        const connectedRef = ref(db, '.info/connected');
+        onValue(connectedRef, (snap) => {
+            isOnline = snap.val() === true;
+            debugLog(`Connection state: ${isOnline ? 'ONLINE' : 'OFFLINE'}`);
+            updateConnectionStatus(isOnline ? 'online' : 'offline');
+            document.getElementById('sync-status-text').textContent = isOnline ? 'LIVE_SYNC' : 'OFFLINE_MODE';
+        });
+    }
+
+    function showSyncNotification() {
+        const notif = document.getElementById('sync-notification');
+        notif.classList.add('show');
+        setTimeout(() => {
+            notif.classList.remove('show');
+        }, 2000);
+    }
+
+    // ==================== LOGIN SYSTEM ====================
+    
+    function selectLoginType(type) {
+        selectedLoginType = type;
+        document.getElementById('login-selection').classList.add('hidden');
+        document.getElementById('password-input-section').classList.remove('hidden');
+        
+        const title = document.getElementById('login-title');
+        const subtitle = document.getElementById('login-subtitle');
+        
+        if (type === 'admin') {
+            title.textContent = 'ADMIN_AUTH';
+            title.setAttribute('data-text', 'ADMIN_AUTH');
+            subtitle.textContent = 'LEVEL_5_CLEARANCE_MANDATORY';
+        } else {
+            title.textContent = 'AGENT_AUTH';
+            title.setAttribute('data-text', 'AGENT_AUTH');
+            subtitle.textContent = 'LEVEL_3_CLEARANCE_REQUIRED';
+        }
+    }
+
+    function backToLoginSelection() {
+        document.getElementById('password-input-section').classList.add('hidden');
+        document.getElementById('login-selection').classList.remove('hidden');
+        document.getElementById('password-input').value = '';
+        document.getElementById('access-denied').classList.add('hidden');
+        selectedLoginType = null;
+    }
+
+    function checkPassword() {
+        const input = document.getElementById('password-input').value;
+        let valid = false;
+        
+        if (selectedLoginType === 'admin' && input === 'Cyborg') {
+            valid = true;
+            currentUserRole = 'admin';
+        } else if (selectedLoginType === 'agent' && input === 'MEC') {
+            valid = true;
+            currentUserRole = 'agent';
+        }
+        
+        if (valid) {
+            document.getElementById('password-screen').classList.add('hidden');
+            document.getElementById('app-container').style.display = 'block';
+            initializeApp();
+        } else {
+            document.getElementById('access-denied').classList.remove('hidden');
+            setTimeout(() => document.getElementById('access-denied').classList.add('hidden'), 2000);
+        }
+    }
+
+    function initializeApp() {
+        document.getElementById('current-role').textContent = currentUserRole.toUpperCase();
+        
+        if (currentUserRole === 'agent') {
+            document.querySelectorAll('.admin-only').forEach(el => el.classList.add('agent-hidden'));
+            document.querySelectorAll('.agent-only').forEach(el => el.style.display = 'block');
+            document.querySelectorAll('.admin-editable').forEach(el => {
+                el.setAttribute('disabled', 'true');
+                el.classList.add('agent-view-only');
+            });
+            document.querySelectorAll('.modstat-btn').forEach(el => el.classList.add('agent-hidden'));
+        } else {
+            document.querySelectorAll('.agent-only').forEach(el => el.style.display = 'none');
+        }
+        
+        initFirebase();
+        updateAllCounts();
+        showView('map');
+    }
+
+    // ==================== LOADING SCREEN ====================
+    
+    function startLoading() {
+        const bar = document.getElementById('loading-bar');
+        const text = document.getElementById('loading-text');
+        let progress = 0;
+        
+        const messages = [
+            'BYPASSING_FIREWALL...',
+            'ESTABLISHING_QUANTUM LINK...',
+            'DECRYPTING DATABASE...',
+            'SYNCING NEURAL NETWORKS...',
+            'ACCESS_GRANTED'
+        ];
+        
+        const interval = setInterval(() => {
+            progress += Math.random() * 4;
+            if (progress > 100) progress = 100;
+            
+            bar.style.width = progress + '%';
+            
+            const msgIndex = Math.min(Math.floor(progress / 20), messages.length - 1);
+            text.textContent = messages[msgIndex];
+            
+            if (progress === 100) {
+                clearInterval(interval);
+                setTimeout(() => {
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    document.getElementById('password-screen').style.display = 'flex';
+                }, 800);
+            }
+        }, 80);
+    }
+
+    function lockSystem() {
+        location.reload();
+    }
+
+    // ==================== DATA OPERATIONS ====================
+    
+    async function saveAssetToFirebase(asset) {
+        if (!firebaseInitialized || !window.firebaseDB) {
+            debugLog('Firebase not available, using localStorage');
+            saveToStorage();
+            return;
+        }
+        
+        try {
+            const { ref, set } = window.firebaseFunctions;
+            const assetRef = ref(window.firebaseDB, 'assets/' + asset.id);
+            await set(assetRef, asset);
+            debugLog('✅ Asset saved to Firebase: ' + asset.id);
+            saveToStorage(); // Local backup
+        } catch (error) {
+            debugLog('❌ Error saving asset: ' + error.message);
+            console.error('Error saving asset:', error);
+            saveToStorage();
+            throw error;
+        }
+    }
+
+    async function deleteAssetFromFirebase(assetId) {
+        if (!firebaseInitialized || !window.firebaseDB) {
+            return;
+        }
+        
+        try {
+            const { ref, remove } = window.firebaseFunctions;
+            const assetRef = ref(window.firebaseDB, 'assets/' + assetId);
+            await remove(assetRef);
+            debugLog('✅ Asset deleted from Firebase: ' + assetId);
+        } catch (error) {
+            debugLog('❌ Error deleting asset: ' + error.message);
+            console.error('Error deleting asset:', error);
+            throw error;
+        }
+    }
+
+    async function saveSquadToFirebase(squad) {
+        if (!firebaseInitialized || !window.firebaseDB) {
+            debugLog('Firebase not available, using localStorage');
+            saveSquadsToStorage();
+            return;
+        }
+        
+        try {
+            const { ref, set } = window.firebaseFunctions;
+            const squadRef = ref(window.firebaseDB, 'squads/' + squad.id);
+            await set(squadRef, squad);
+            debugLog('✅ Squad saved to Firebase: ' + squad.id);
+            saveSquadsToStorage();
+        } catch (error) {
+            debugLog('❌ Error saving squad: ' + error.message);
+            console.error('Error saving squad:', error);
+            saveSquadsToStorage();
+            throw error;
+        }
+    }
+
+    async function deleteSquadFromFirebase(squadId) {
+        if (!firebaseInitialized || !window.firebaseDB) {
+            return;
+        }
+        
+        try {
+            const { ref, remove } = window.firebaseFunctions;
+            const squadRef = ref(window.firebaseDB, 'squads/' + squadId);
+            await remove(squadRef);
+            debugLog('✅ Squad deleted from Firebase: ' + squadId);
+        } catch (error) {
+            debugLog('❌ Error deleting squad: ' + error.message);
+            console.error('Error deleting squad:', error);
+            throw error;
+        }
+    }
+
+    // ==================== LOCAL STORAGE FALLBACK ====================
+    
+    function loadAssets() {
+        try {
+            const stored = localStorage.getItem('daedalus_japan_assets_v2');
+            if (stored) {
+                assets = JSON.parse(stored);
+                assets.forEach(a => {
+                    if (!a.stats) a.stats = {};
+                    if (!a.stats.willpower) a.stats.willpower = 1;
+                });
+                debugLog(`Loaded ${assets.length} assets from localStorage`);
+            }
+        } catch (e) {
+            console.error('Storage error:', e);
+        }
+    }
+
+    function loadSquads() {
+        try {
+            const stored = localStorage.getItem('daedalus_squads_v2');
+            if (stored) {
+                squads = JSON.parse(stored);
+                debugLog(`Loaded ${squads.length} squads from localStorage`);
+            }
+        } catch (e) {
+            console.error('Squads storage error:', e);
+        }
+    }
+
+    function saveToStorage() {
+        try {
+            localStorage.setItem('daedalus_japan_assets_v2', JSON.stringify(assets));
+        } catch (e) {
+            console.error('Storage save error:', e);
+        }
+    }
+
+    function saveSquadsToStorage() {
+        try {
+            localStorage.setItem('daedalus_squads_v2', JSON.stringify(squads));
+        } catch (e) {
+            console.error('Squads save error:', e);
+        }
+    }
+
+    // ==================== NAVIGATION ====================
+    
+    function showView(view) {
+        const overlay = document.getElementById('scanline-overlay');
+        overlay.classList.add('active');
+        
+        setTimeout(() => {
+            ['view-map', 'view-registry', 'view-squads', 'view-editor'].forEach(v => {
+                const el = document.getElementById(v);
+                el.classList.add('hidden');
+                el.classList.remove('active');
+            });
+            
+            const targetEl = document.getElementById('view-' + view);
+            targetEl.classList.remove('hidden');
+            
+            setTimeout(() => {
+                targetEl.classList.add('active');
+            }, 50);
+            
+            ['map', 'registry', 'squads'].forEach(n => {
+                document.getElementById('nav-' + n).classList.remove('active');
+            });
+            if (view !== 'editor') document.getElementById('nav-' + view).classList.add('active');
+            
+            if (view === 'registry') renderAssetGrid();
+            if (view === 'squads') {
+                renderSquadHeroList();
+                renderSavedSquads();
+                initSquadSlots();
+            }
+            
+            setTimeout(() => {
+                overlay.classList.remove('active');
+            }, 300);
+        }, 200);
+    }
+
+    // ==================== MAP FUNCTIONS ====================
+    
+    function selectRegion(regionKey) {
+        currentRegion = regionKey;
+        document.querySelectorAll('.region-path').forEach(p => p.classList.remove('active'));
+        document.getElementById('region-' + regionKey).classList.add('active');
+        
+        const region = regions[regionKey];
+        document.getElementById('region-title').textContent = region.name;
+        document.getElementById('region-subtitle').textContent = region.subtitle;
+        
+        const container = document.getElementById('region-assets');
+        container.innerHTML = '';
+        const assigned = assets.filter(a => a.region === regionKey);
+        
+        if (assigned.length === 0) {
+            container.innerHTML = '<div class="col-span-full text-center py-8 text-gray-500 text-sm">NO_ASSETS_ASSIGNED_TO_THIS_REGION</div>';
+        } else {
+            assigned.forEach(asset => {
+                container.appendChild(createAssetCard(asset));
+            });
+        }
+        
+        document.getElementById('region-detail').classList.remove('hidden');
+        document.getElementById('region-detail').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeRegionDetail() {
+        document.getElementById('region-detail').classList.add('hidden');
+        document.querySelectorAll('.region-path').forEach(p => p.classList.remove('active'));
+        currentRegion = null;
+    }
+
+    function showRegionStats(region) {
+        document.getElementById('tooltip-' + region).style.opacity = '1';
+    }
+
+    function hideRegionStats() {
+        document.querySelectorAll('.region-stats').forEach(t => t.style.opacity = '0');
+    }
+
+    function updateAllCounts() {
+        const total = assets.length;
+        document.getElementById('header-asset-count').textContent = total;
+        document.getElementById('map-total-assets').textContent = total;
+        
+        Object.keys(regions).forEach(r => {
+            const count = assets.filter(a => a.region === r).length;
+            const el = document.getElementById('count-' + r);
+            if (el) el.textContent = count;
+        });
+    }
+
+    // ==================== ASSET EDITOR ====================
+    
+    function createNewAsset() {
+        if (currentUserRole !== 'admin') {
+            alert('ADMIN_ACCESS_REQUIRED');
+            return;
+        }
+        
+        currentAsset = {
+            id: 'DAE-' + Date.now().toString(36).toUpperCase(),
+            created: new Date().toISOString(),
+            modified: new Date().toISOString(),
+            photo: null,
+            stats: { defense: 1, mobility: 1, charisma: 1, intelligence: 1, willpower: 1, attack: 1 },
+            roles: [],
+            abilities: [],
+            region: currentRegion || 'unassigned'
+        };
+        
+        Object.assign(stats, currentAsset.stats);
+        resetForm();
+        showView('editor');
+    }
+
+    function resetForm() {
+        document.getElementById('editor-title').textContent = 'NEW_ASSET_REGISTRATION';
+        document.getElementById('asset-id').textContent = currentAsset.id;
+        document.getElementById('input-name').value = '';
+        document.getElementById('input-realname').value = '';
+        document.getElementById('input-age').value = '';
+        document.getElementById('input-region').value = currentAsset.region;
+        document.getElementById('input-clearance').value = '4';
+        document.getElementById('input-threat').value = 'gamma';
+        document.getElementById('input-bio').value = '';
+        
+        document.getElementById('asset-photo').classList.add('hidden');
+        document.getElementById('photo-placeholder').classList.remove('hidden');
+        document.getElementById('photo-zone').classList.remove('has-image');
+        document.getElementById('img-id').textContent = 'NULL';
+        
+        document.querySelectorAll('.role-tag').forEach(t => t.classList.remove('selected'));
+        
+        const abilityList = document.getElementById('ability-list');
+        abilityList.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+            addAbility();
+        }
+        
+        updateStatDisplay();
+        
+        document.getElementById('meta-created').textContent = new Date().toLocaleDateString();
+        document.getElementById('meta-modified').textContent = 'NOW';
+    }
+
+    async function saveAsset() {
+        if (currentUserRole !== 'admin') {
+            alert('ADMIN_ACCESS_REQUIRED');
+            return;
+        }
+        
+        if (!currentAsset) return;
+        
+        currentAsset.name = document.getElementById('input-name').value || 'UNNAMED';
+        currentAsset.realName = document.getElementById('input-realname').value;
+        currentAsset.age = document.getElementById('input-age').value;
+        currentAsset.region = document.getElementById('input-region').value;
+        currentAsset.clearance = document.getElementById('input-clearance').value;
+        currentAsset.threat = document.getElementById('input-threat').value;
+        currentAsset.bio = document.getElementById('input-bio').value;
+        currentAsset.stats = {...stats};
+        currentAsset.roles = Array.from(document.querySelectorAll('.role-tag.selected')).map(t => t.dataset.role);
+        currentAsset.modified = new Date().toISOString();
+        
+        currentAsset.abilities = [];
+        document.querySelectorAll('#ability-list .ability-card').forEach(card => {
+            const inputs = card.querySelectorAll('input');
+            if (inputs[0].value) {
+                currentAsset.abilities.push({ name: inputs[0].value, desc: inputs[1].value });
+            }
+        });
+        
+        try {
+            await saveAssetToFirebase(currentAsset);
+        } catch (error) {
+            alert('Error saving asset. Check console for details.');
+            return;
+        }
+        
+        currentAsset = null;
+        updateAllCounts();
+        
+        if (currentRegion) selectRegion(currentRegion);
+        showView('map');
+    }
+
+    async function deleteAsset(id) {
+        if (currentUserRole !== 'admin') {
+            alert('ADMIN_ACCESS_REQUIRED');
+            return;
+        }
+        
+        if (!confirm('CONFIRM_DELETION: This action cannot be undone. Delete asset?')) return;
+        
+        const card = document.querySelector(`.asset-card[data-id="${id}"]`);
+        if (card) {
+            card.classList.add('deleting');
+            await new Promise(resolve => setTimeout(resolve, 500));
+        }
+        
+        try {
+            await deleteAssetFromFirebase(id);
+        } catch (error) {
+            console.error('Delete failed:', error);
+        }
+        
+        // Data will auto-update via listener, but force refresh just in case
+        assets = assets.filter(a => a.id !== id);
+        updateAllCounts();
+        renderAssetGrid();
+        
+        if (currentRegion && !document.getElementById('region-detail').classList.contains('hidden')) {
+            selectRegion(currentRegion);
+        }
+    }
+
+    function cancelEdit() {
+        if (confirm('DISCARD_CHANGES?')) {
+            currentAsset = null;
+            showView('map');
+        }
+    }
+
+    function modStat(stat, delta) {
+        if (currentUserRole !== 'admin') return;
+        
+        const newVal = stats[stat] + delta;
+        if (newVal < 1 || newVal > 10) return;
+        stats[stat] = newVal;
+        updateStatDisplay();
+    }
+
+    function updateStatDisplay() {
+        Object.keys(stats).forEach(stat => {
+            const val = stats[stat];
+            document.getElementById('val-' + stat).textContent = val;
+            document.getElementById('bar-' + stat).style.width = (val * 10) + '%';
+        });
+        
+        const vals = [stats.defense, stats.mobility, stats.charisma, stats.intelligence, stats.willpower, stats.attack];
+        const angles = [-Math.PI/2, -Math.PI/2 + (Math.PI/3), -Math.PI/2 + (2*Math.PI/3), -Math.PI/2 + Math.PI, -Math.PI/2 + (4*Math.PI/3), -Math.PI/2 + (5*Math.PI/3)];
+        const center = { x: 100, y: 100 };
+        const radius = 80;
+        
+        const points = vals.map((v, i) => {
+            const r = (v / 10) * radius;
+            const x = center.x + r * Math.cos(angles[i]);
+            const y = center.y + r * Math.sin(angles[i]);
+            return `${x},${y}`;
+        }).join(' ');
+        
+        document.getElementById('radar-poly').setAttribute('points', points);
+    }
+
+    function toggleRole(tag) {
+        if (currentUserRole !== 'admin') return;
+        
+        const selected = document.querySelectorAll('.role-tag.selected');
+        if (tag.classList.contains('selected')) {
+            tag.classList.remove('selected');
+        } else if (selected.length < 2) {
+            tag.classList.add('selected');
+        }
+    }
+
+    function handlePhoto(e) {
+        if (currentUserRole !== 'admin') return;
+        
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const base64Image = evt.target.result;
+            currentAsset.photo = base64Image;
+            
+            document.getElementById('asset-photo').src = base64Image;
+            document.getElementById('asset-photo').classList.remove('hidden');
+            document.getElementById('photo-placeholder').classList.add('hidden');
+            document.getElementById('photo-zone').classList.add('has-image');
+            document.getElementById('img-id').textContent = currentAsset.id.split('-')[1];
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function addAbility() {
+        const list = document.getElementById('ability-list');
+        const div = document.createElement('div');
+        div.className = 'ability-card';
+        div.innerHTML = `
+            <input type="text" class="w-full bg-transparent border-b border-cyan-900/50 text-sm mb-1 focus:border-cyan-400 outline-none" placeholder="ABILITY_NAME">
+            <input type="text" class="w-full bg-transparent text-[10px] opacity-70 outline-none" placeholder="Description...">
+            <button onclick="this.parentElement.remove()" class="absolute top-1 right-1 text-[10px] text-red-500 hover:text-red-400">[X]</button>
+        `;
+        list.appendChild(div);
+    }
+
+    // ==================== ASSET CARDS & REGISTRY ====================
+    
+    function createAssetCard(asset, showDelete = false) {
+        const card = document.createElement('div');
+        card.className = 'asset-card rounded';
+        card.dataset.id = asset.id;
+        
+        const roleTags = asset.roles.map(r => `<span class="role-badge">${r.toUpperCase()}</span>`).join('');
+        
+        let sensitiveInfo = '';
+        let deleteBtn = '';
+        let clickText = '';
+        
+        if (currentUserRole === 'admin') {
+            sensitiveInfo = `
+                <div class="text-[10px] text-gray-500 mt-1">REAL_NAME: ${asset.realName || '[REDACTED]'}</div>
+                <div class="text-[10px] text-gray-500">AGE: ${asset.age || 'UNKNOWN'} | REGION: ${regions[asset.region]?.name || asset.region.toUpperCase()}</div>
+            `;
+            deleteBtn = showDelete ? `<button onclick="event.stopPropagation(); deleteAsset('${asset.id}')" class="text-[10px] text-red-400 hover:text-red-300 ml-2">[DELETE]</button>` : '';
+            clickText = 'CLICK_TO_EDIT';
+        } else {
+            const regionName = regions[asset.region]?.name || asset.region.toUpperCase();
+            sensitiveInfo = `
+                <div class="text-[10px] text-gray-500 mt-1">STATIONED: ${regionName}</div>
+                <div class="text-[10px] text-gray-500">THREAT: ${(asset.threat || 'GAMMA').toUpperCase()}</div>
+            `;
+            clickText = 'CLICK_TO_VIEW';
+        }
+        
+        const statsDisplay = `
+            <div class="grid grid-cols-6 gap-1 text-center text-[9px] mb-2">
+                <div class="opacity-70">DEF<br><span class="text-cyan-400">${asset.stats?.defense || 1}</span></div>
+                <div class="opacity-70">MOB<br><span class="text-cyan-400">${asset.stats?.mobility || 1}</span></div>
+                <div class="opacity-70">CHA<br><span class="text-cyan-400">${asset.stats?.charisma || 1}</span></div>
+                <div class="opacity-70">INT<br><span class="text-cyan-400">${asset.stats?.intelligence || 1}</span></div>
+                <div class="opacity-70">WILL<br><span class="text-cyan-400">${asset.stats?.willpower || 1}</span></div>
+                <div class="opacity-70">ATK<br><span class="text-cyan-400">${asset.stats?.attack || 1}</span></div>
+            </div>
+        `;
+        
+        card.innerHTML = `
+            <div class="flex justify-between items-start mb-2">
+                <h3 class="font-['Orbitron'] text-lg">${asset.name}</h3>
+                <div class="flex items-center">
+                    <span class="text-[10px] opacity-50">${asset.id}</span>
+                    ${deleteBtn}
+                </div>
+            </div>
+            <div class="mb-2">${roleTags}</div>
+            ${statsDisplay}
+            ${sensitiveInfo}
+            <div class="mt-2 text-[10px] text-cyan-600 uppercase tracking-wider">${clickText}</div>
+        `;
+        
+        card.onclick = () => editAsset(asset.id);
+        
+        return card;
+    }
+
+    function renderAssetGrid() {
+        const grid = document.getElementById('asset-grid');
+        const search = document.getElementById('search-assets').value.toLowerCase();
+        const regionFilter = document.getElementById('filter-region').value;
+        
+        grid.innerHTML = '';
+        
+        let filtered = assets;
+        if (regionFilter !== 'all') {
+            filtered = filtered.filter(a => a.region === regionFilter);
+        }
+        if (search) {
+            filtered = filtered.filter(a => a.name.toLowerCase().includes(search));
+        }
+        
+        if (filtered.length === 0) {
+            grid.innerHTML = '<div class="col-span-full text-center py-12 text-gray-500">NO_ASSETS_FOUND</div>';
+            return;
+        }
+        
+        filtered.forEach(asset => {
+            grid.appendChild(createAssetCard(asset, currentUserRole === 'admin'));
+        });
+    }
+
+    function filterAssets() {
+        renderAssetGrid();
+    }
+
+    function editAsset(id) {
+        const asset = assets.find(a => a.id === id);
+        if (!asset) return;
+        
+        currentAsset = JSON.parse(JSON.stringify(asset));
+        Object.assign(stats, currentAsset.stats);
+        
+        document.getElementById('editor-title').textContent = currentUserRole === 'admin' ? 'EDITING_ASSET_RECORD' : 'VIEWING_ASSET_RECORD';
+        document.getElementById('asset-id').textContent = currentAsset.id;
+        document.getElementById('input-name').value = currentAsset.name;
+        
+        if (currentUserRole === 'admin') {
+            document.getElementById('input-realname').value = currentAsset.realName || '';
+            document.getElementById('input-age').value = currentAsset.age || '';
+        }
+        
+        document.getElementById('input-region').value = currentAsset.region || 'unassigned';
+        document.getElementById('input-clearance').value = currentAsset.clearance || '4';
+        document.getElementById('input-threat').value = currentAsset.threat || 'gamma';
+        
+        if (currentUserRole === 'admin') {
+            document.getElementById('input-bio').value = currentAsset.bio || '';
+        }
+        
+        if (currentAsset.photo) {
+            document.getElementById('asset-photo').src = currentAsset.photo;
+            document.getElementById('asset-photo').classList.remove('hidden');
+            document.getElementById('photo-placeholder').classList.add('hidden');
+            document.getElementById('photo-zone').classList.add('has-image');
+            document.getElementById('img-id').textContent = currentAsset.id.split('-')[1];
+        } else {
+            document.getElementById('asset-photo').classList.add('hidden');
+            document.getElementById('photo-placeholder').classList.remove('hidden');
+            document.getElementById('photo-zone').classList.remove('has-image');
+            document.getElementById('img-id').textContent = 'NULL';
+        }
+        
+        document.querySelectorAll('.role-tag').forEach(tag => {
+            tag.classList.toggle('selected', currentAsset.roles.includes(tag.dataset.role));
+        });
+        
+        const abilityList = document.getElementById('ability-list');
+        abilityList.innerHTML = '';
+        
+        if (currentUserRole === 'admin') {
+            currentAsset.abilities.forEach((ability) => {
+                const div = document.createElement('div');
+                div.className = 'ability-card';
+                div.innerHTML = `
+                    <input type="text" class="w-full bg-transparent border-b border-cyan-900/50 text-sm mb-1 outline-none" value="${ability.name}" placeholder="ABILITY_NAME">
+                    <input type="text" class="w-full bg-transparent text-[10px] opacity-70 outline-none" value="${ability.desc}" placeholder="Description...">
+                    <button onclick="this.parentElement.remove()" class="absolute top-1 right-1 text-[10px] text-red-500 hover:text-red-400">[X]</button>
+                `;
+                abilityList.appendChild(div);
+            });
+            
+            if (currentAsset.abilities.length === 0) {
+                for (let i = 0; i < 3; i++) addAbility();
+            }
+        } else {
+            if (currentAsset.abilities.length > 0) {
+                currentAsset.abilities.forEach(ability => {
+                    const div = document.createElement('div');
+                    div.className = 'ability-card';
+                    div.innerHTML = `
+                        <div class="text-sm text-cyan-400 mb-1">${ability.name}</div>
+                        <div class="text-[10px] opacity-70">${ability.desc || 'No description available'}</div>
+                    `;
+                    abilityList.appendChild(div);
+                });
+            } else {
+                abilityList.innerHTML = '<div class="text-[10px] text-gray-500">NO_ABILITIES_RECORDED</div>';
+            }
+        }
+        
+        document.getElementById('meta-created').textContent = new Date(currentAsset.created).toLocaleDateString();
+        document.getElementById('meta-modified').textContent = new Date(currentAsset.modified).toLocaleDateString();
+        
+        updateStatDisplay();
+        showView('editor');
+    }
+
+    // ==================== SQUAD BUILDER ====================
+    
+    function initSquadSlots() {
+        squadSlots = [];
+        renderSquadSlots();
+        updateSquadControls();
+    }
+
+    function renderSquadSlots() {
+        const container = document.getElementById('squad-slots-container');
+        container.innerHTML = '';
+        
+        squadSlots.forEach((hero, idx) => {
+            const slotDiv = document.createElement('div');
+            slotDiv.className = 'text-[10px] text-gray-500 uppercase tracking-wider flex justify-between mb-1';
+            slotDiv.innerHTML = `
+                <span>Operative 0${idx + 1}</span>
+                <button onclick="clearSquadSlot(${idx})" class="text-red-400 text-[10px] hover:text-red-300">[CLEAR]</button>
+            `;
+            container.appendChild(slotDiv);
+            
+            const slot = document.createElement('div');
+            slot.id = 'squad-slot-' + idx;
+            slot.className = hero ? 'hero-slot filled rounded' : 'hero-slot rounded';
+            slot.onclick = () => selectSquadSlot(idx);
+            
+            if (hero) {
+                slot.innerHTML = `
+                    <div class="text-left w-full p-3">
+                        <div class="flex justify-between items-start">
+                            <div class="text-sm font-['Orbitron']" style="color: ${heroColorValues[idx]}">${hero.name}</div>
+                        </div>
+                        <div class="text-[10px] opacity-70 mt-1">${hero.roles.join(', ').toUpperCase()}</div>
+                        <div class="text-[10px] opacity-50 mt-1">${hero.id}</div>
+                    </div>
+                `;
+            } else {
+                slot.innerHTML = `<span class="placeholder-text">[CLICK_TO_SELECT]</span>`;
+            }
+            
+            container.appendChild(slot);
+        });
+        
+        document.getElementById('squad-count').textContent = `${squadSlots.length}/${maxSquadSlots} MEMBERS`;
+    }
+
+    function selectSquadSlot(idx) {
+        squadSelectionSlot = idx;
+        document.querySelectorAll('.hero-slot').forEach((el, i) => {
+            if (!squadSlots[i]) {
+                el.classList.toggle('waiting', i === idx);
+            }
+        });
+    }
+
+    function addSquadSlot() {
+        if (squadSlots.length >= maxSquadSlots) {
+            alert('Maximum squad size reached (4 members)');
+            return;
+        }
+        squadSlots.push(null);
+        renderSquadSlots();
+        updateSquadControls();
+        selectSquadSlot(squadSlots.length - 1);
+    }
+
+    function addHeroToSquad(asset) {
+        if (squadSelectionSlot >= squadSlots.length || squadSlots[squadSelectionSlot]) {
+            const emptyIdx = squadSlots.findIndex(s => s === null);
+            if (emptyIdx === -1) {
+                if (squadSlots.length < maxSquadSlots) {
+                    squadSlots.push(null);
+                    squadSelectionSlot = squadSlots.length - 1;
+                } else {
+                    alert('Squad is full! Remove a member first.');
+                    return;
+                }
+            } else {
+                squadSelectionSlot = emptyIdx;
+            }
+        }
+        
+        if (squadSlots.some((h, i) => h && h.id === asset.id && i !== squadSelectionSlot)) {
+            alert('This operative is already in the squad');
+            return;
+        }
+        
+        squadSlots[squadSelectionSlot] = asset;
+        renderSquadSlots();
+        updateSquadControls();
+        showSquadAnalysis();
+        
+        const nextEmpty = squadSlots.findIndex((s, i) => s === null && i > squadSelectionSlot);
+        if (nextEmpty !== -1) {
+            selectSquadSlot(nextEmpty);
+        }
+    }
+
+    function clearSquadSlot(idx) {
+        squadSlots[idx] = null;
+        renderSquadSlots();
+        updateSquadControls();
+        showSquadAnalysis();
+    }
+
+    function clearAllSquadSlots() {
+        squadSlots = [];
+        renderSquadSlots();
+        updateSquadControls();
+        document.getElementById('matrix-display').classList.add('hidden');
+        document.getElementById('squad-individual-stats').classList.add('hidden');
+        document.getElementById('synergy-display').classList.add('hidden');
+        document.getElementById('squad-recommendation').classList.add('hidden');
+        document.getElementById('squad-analysis-text').classList.remove('hidden');
+    }
+
+    function updateSquadControls() {
+        const filledCount = squadSlots.filter(s => s !== null).length;
+        document.getElementById('add-slot-btn').disabled = squadSlots.length >= maxSquadSlots || filledCount < squadSlots.length;
+        document.getElementById('complement-btn').disabled = filledCount === 0 || filledCount >= maxSquadSlots;
+        document.getElementById('save-squad-btn').disabled = filledCount < 2;
+        document.getElementById('matchmaker-btn').disabled = assets.length < 2;
+    }
+
+    function renderSquadHeroList() {
+        const list = document.getElementById('squad-hero-list');
+        list.innerHTML = '';
+        
+        if (assets.length === 0) {
+            list.innerHTML = '<div class="text-center py-8 text-gray-500 text-sm">NO_ASSETS_AVAILABLE</div>';
+            return;
+        }
+        
+        assets.forEach(asset => {
+            const item = document.createElement('div');
+            item.className = 'p-3 border border-cyan-900/30 hover:border-cyan-400 cursor-pointer transition-all flex justify-between items-center';
+            item.onclick = () => addHeroToSquad(asset);
+            
+            const roleTags = asset.roles.map(r => `<span class="text-[10px] bg-cyan-900/30 px-2 rounded">${r}</span>`).join('');
+            item.innerHTML = `
+                <div>
+                    <div class="font-['Orbitron'] text-sm">${asset.name}</div>
+                    <div class="text-[10px] text-gray-500">${roleTags}</div>
+                </div>
+                <div class="text-xs text-cyan-400">ADD ></div>
+            `;
+            list.appendChild(item);
+        });
+    }
+
+    function toggleMode() {
+        currentMode = currentMode === 'complementary' ? 'power' : 'complementary';
+        document.getElementById('mode-toggle').classList.toggle('power-mode');
+        
+        const members = squadSlots.filter(s => s !== null);
+        if (members.length > 0) {
+            showSquadAnalysis();
+        }
+    }
+
+    // ==================== SYNERGY CALCULATION ====================
+    
+    function calculateTeamSynergy(members) {
+        if (members.length < 2) return { score: 0, analysis: 'Need at least 2 members', breakdown: null };
+        
+        const rawPower = members.reduce((sum, m) => sum + Object.values(m.stats).reduce((a, b) => a + b, 0), 0);
+        const maxPossiblePower = members.length * 60;
+        
+        if (currentMode === 'power') {
+            const powerScore = Math.round((rawPower / maxPossiblePower) * 100);
+            return {
+                score: powerScore,
+                rawPower: rawPower,
+                maxPower: maxPossiblePower,
+                analysis: `RAW_POWER_MODE: ${rawPower}/${maxPossiblePower} total stats`,
+                breakdown: generateBreakdown(members, 'power'),
+                mode: 'power'
+            };
+        }
+        
+        const statNames = ['defense', 'mobility', 'charisma', 'intelligence', 'willpower', 'attack'];
+        let totalScore = 0;
+        let coverage = [];
+        let conflicts = [];
+        let roleSynergies = 0;
+        
+        for (let i = 0; i < members.length; i++) {
+            for (let j = i + 1; j < members.length; j++) {
+                const pairData = calculatePairSynergyDetailed(members[i], members[j]);
+                totalScore += pairData.score;
+                coverage.push(...pairData.coverage);
+                conflicts.push(...pairData.conflicts);
+            }
+        }
+        
+        const allRoles = members.flatMap(m => m.roles);
+        const roleCombos = [
+            ['tank', 'speed'], ['tank', 'assault'], ['defense', 'speed'],
+            ['support', 'assault'], ['medic', 'tank'], ['intel', 'assault'],
+            ['sniper', 'recon'], ['stealth', 'assault'], ['speed', 'defense']
+        ];
+        
+        roleCombos.forEach(combo => {
+            if (allRoles.includes(combo[0]) && allRoles.includes(combo[1])) {
+                roleSynergies += 15;
+            }
+        });
+        
+        const pairCount = (members.length * (members.length - 1)) / 2;
+        const maxScore = pairCount * 100 + roleSynergies;
+        const finalScore = Math.min(100, Math.round((totalScore / maxScore) * 100));
+        
+        return {
+            score: finalScore,
+            rawPower: rawPower,
+            maxPower: maxPossiblePower,
+            coverage: [...new Set(coverage)],
+            conflicts: [...new Set(conflicts)],
+            roleSynergies: roleSynergies,
+            analysis: generateTeamAnalysis(members, finalScore, rawPower, maxPossiblePower),
+            breakdown: generateBreakdown(members, 'complementary'),
+            mode: 'complementary'
+        };
+    }
+
+    function calculatePairSynergyDetailed(hero1, hero2) {
+        const stats1 = hero1.stats;
+        const stats2 = hero2.stats;
+        const statNames = Object.keys(stats1);
+        
+        let complementaryPoints = 0;
+        let coverage = [];
+        let conflicts = [];
+        
+        statNames.forEach(stat => {
+            const val1 = stats1[stat];
+            const val2 = stats2[stat];
+            
+            if ((val1 >= 7 && val2 <= 4) || (val2 >= 7 && val1 <= 4)) {
+                complementaryPoints += 25;
+                coverage.push(stat);
+            } else if (val1 >= 6 && val2 >= 6) {
+                complementaryPoints += 15;
+            } else if (val1 <= 4 && val2 <= 4) {
+                complementaryPoints -= 10;
+                conflicts.push(stat);
+            } else if (Math.abs(val1 - val2) >= 3) {
+                complementaryPoints += 10;
+            }
+        });
+        
+        const roleCombos = [
+            ['tank', 'speed'], ['tank', 'assault'], ['defense', 'speed'],
+            ['support', 'assault'], ['medic', 'tank'], ['intel', 'assault'],
+            ['sniper', 'recon'], ['stealth', 'assault'], ['speed', 'defense']
+        ];
+        
+        let roleBonus = 0;
+        roleCombos.forEach(combo => {
+            if ((hero1.roles.includes(combo[0]) && hero2.roles.includes(combo[1])) ||
+                (hero1.roles.includes(combo[1]) && hero2.roles.includes(combo[0]))) {
+                roleBonus += 20;
+            }
+        });
+        
+        return {
+            score: Math.max(0, Math.min(100, Math.round((complementaryPoints / 200) * 100))) + roleBonus,
+            coverage: coverage,
+            conflicts: conflicts,
+            roleBonus: roleBonus
+        };
+    }
+
+    function generateTeamAnalysis(members, score, rawPower, maxPower) {
+        let analysis = `TEAM COMPOSITION [${members.length} MEMBERS]\n`;
+        analysis += `Synergy Score: ${score}% | Raw Power: ${rawPower}/${maxPower}\n\n`;
+        
+        members.forEach((m, i) => {
+            const total = Object.values(m.stats).reduce((a, b) => a + b, 0);
+            analysis += `[${i + 1}] ${m.name} (Total: ${total}/60) [${m.roles.join(', ').toUpperCase()}]\n`;
+        });
+        
+        if (rawPower < 80 && score < 50) {
+            analysis += `\n⚠ CRITICAL: Low power AND poor synergy. Consider stronger operatives.`;
+        } else if (score < 40 && rawPower > 100) {
+            analysis += `\n⚠ SPECIALISTS DETECTED: High individual power but overlapping strengths.`;
+            analysis += `\n  Consider diversifying stat distribution for better coverage.`;
+        } else if (score >= 80) {
+            analysis += `\n✓ EXCELLENT: Outstanding team coordination`;
+        } else if (score >= 60) {
+            analysis += `\n✓ GOOD: Solid team composition`;
+        } else if (score >= 40) {
+            analysis += `\n○ MODERATE: Functional but room for improvement`;
+        }
+        
+        return analysis;
+    }
+
+    function generateBreakdown(members, mode) {
+        const breakdown = {
+            complementary: [],
+            conflicting: [],
+            overlapping: [],
+            roleSynergies: [],
+            pairs: []
+        };
+        
+        if (mode === 'complementary') {
+            for (let i = 0; i < members.length; i++) {
+                for (let j = i + 1; j < members.length; j++) {
+                    const h1 = members[i];
+                    const h2 = members[j];
+                    const pairAnalysis = {
+                        hero1: h1.name,
+                        hero2: h2.name,
+                        complementary: [],
+                        conflicting: [],
+                        overlapping: []
+                    };
+                    
+                    Object.keys(h1.stats).forEach(stat => {
+                        const v1 = h1.stats[stat];
+                        const v2 = h2.stats[stat];
+                        
+                        if ((v1 >= 7 && v2 <= 4) || (v2 >= 7 && v1 <= 4)) {
+                            pairAnalysis.complementary.push({
+                                stat: stat,
+                                hero1Val: v1,
+                                hero2Val: v2
+                            });
+                        } else if (v1 <= 4 && v2 <= 4) {
+                            pairAnalysis.conflicting.push({
+                                stat: stat,
+                                hero1Val: v1,
+                                hero2Val: v2
+                            });
+                        } else if (v1 >= 6 && v2 >= 6) {
+                            pairAnalysis.overlapping.push({
+                                stat: stat,
+                                hero1Val: v1,
+                                hero2Val: v2
+                            });
+                        }
+                    });
+                    
+                    breakdown.pairs.push(pairAnalysis);
+                }
+            }
+            
+            const allRoles = members.flatMap(m => m.roles);
+            const roleCombos = [
+                ['tank', 'speed'], ['tank', 'assault'], ['defense', 'speed'],
+                ['support', 'assault'], ['medic', 'tank'], ['intel', 'assault'],
+                ['sniper', 'recon'], ['stealth', 'assault'], ['speed', 'defense']
+            ];
+            
+            roleCombos.forEach(combo => {
+                if (allRoles.includes(combo[0]) && allRoles.includes(combo[1])) {
+                    breakdown.roleSynergies.push(combo);
+                }
+            });
+        }
+        
+        return breakdown;
+    }
+
+    function showSquadAnalysis() {
+        const members = squadSlots.filter(s => s !== null);
+        
+        if (members.length === 0) {
+            document.getElementById('matrix-display').classList.add('hidden');
+            document.getElementById('squad-individual-stats').classList.add('hidden');
+            document.getElementById('synergy-display').classList.add('hidden');
+            document.getElementById('squad-analysis-text').classList.remove('hidden');
+            lastSynergyData = null;
+            return;
+        }
+        
+        const synergyData = calculateTeamSynergy(members);
+        lastSynergyData = synergyData;
+        
+        document.getElementById('matrix-display').classList.remove('hidden');
+        document.getElementById('squad-analysis-text').classList.add('hidden');
+        document.getElementById('squad-recommendation').classList.remove('hidden');
+        document.getElementById('synergy-display').classList.remove('hidden');
+        
+        document.getElementById('synergy-score-value').textContent = synergyData.score + '%';
+        document.getElementById('synergy-bar-fill').style.width = synergyData.score + '%';
+        
+        if (currentMode === 'power') {
+            document.getElementById('synergy-reason').textContent = `RAW_POWER_MODE: ${synergyData.rawPower}/${synergyData.maxPower}`;
+            document.getElementById('synergy-reason').style.color = 'var(--neon-amber)';
+        } else {
+            const coverageText = synergyData.coverage.length > 0 
+                ? `Coverage: ${synergyData.coverage.map(s => s.substring(0,4).toUpperCase()).join(', ')}` 
+                : 'General compatibility';
+            document.getElementById('synergy-reason').textContent = coverageText;
+            document.getElementById('synergy-reason').style.color = '';
+        }
+        
+        document.getElementById('raw-power-display').textContent = `Raw Power: ${synergyData.rawPower}/${synergyData.maxPower}`;
+        document.getElementById('squad-recommendation').textContent = synergyData.analysis;
+        
+        document.getElementById('squad-individual-stats').classList.remove('hidden');
+        const statsContainer = document.getElementById('squad-stats-container');
+        statsContainer.innerHTML = '';
+        
+        members.forEach((hero, idx) => {
+            const heroDiv = document.createElement('div');
+            heroDiv.className = idx > 0 ? 'mt-3 pt-3 border-t border-cyan-900/30' : '';
+            heroDiv.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-bold" style="color: ${heroColorValues[idx]}">${hero.name}</span>
+                    <span class="text-[10px] text-gray-500">${Object.values(hero.stats).reduce((a,b)=>a+b,0)}/60</span>
+                </div>
+            `;
+            
+            const barsDiv = document.createElement('div');
+            Object.keys(hero.stats).forEach(stat => {
+                const row = document.createElement('div');
+                row.className = 'stat-row';
+                row.innerHTML = `
+                    <span class="stat-name">${stat === 'intelligence' ? 'INT' : stat.substring(0, 4).toUpperCase()}</span>
+                    <div class="stat-bar-bg">
+                        <div class="stat-bar-fill" style="width: ${hero.stats[stat] * 10}%; background: ${heroColorValues[idx]}; box-shadow: 0 0 10px ${heroColorValues[idx]}"></div>
+                    </div>
+                    <span class="stat-value">${hero.stats[stat]}</span>
+                `;
+                barsDiv.appendChild(row);
+            });
+            
+            heroDiv.appendChild(barsDiv);
+            statsContainer.appendChild(heroDiv);
+        });
+        
+        updateSquadMatrix(members);
+    }
+
+    function updateSquadMatrix(members) {
+        const statOrder = ['defense', 'mobility', 'charisma', 'intelligence', 'willpower', 'attack'];
+        const angles = [-Math.PI/2, -Math.PI/2 + (Math.PI/3), -Math.PI/2 + (2*Math.PI/3), -Math.PI/2 + Math.PI, -Math.PI/2 + (4*Math.PI/3), -Math.PI/2 + (5*Math.PI/3)];
+        const center = { x: 150, y: 150 };
+        const radius = 120;
+        
+        const container = document.getElementById('hero-polygons');
+        container.innerHTML = '';
+        
+        members.forEach((hero, idx) => {
+            const points = statOrder.map((stat, i) => {
+                const r = (hero.stats[stat] / 10) * radius;
+                const x = center.x + r * Math.cos(angles[i]);
+                const y = center.y + r * Math.sin(angles[i]);
+                return `${x},${y}`;
+            }).join(' ');
+            
+            const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            poly.setAttribute('points', points);
+            poly.setAttribute('fill', heroColorValues[idx] + '33');
+            poly.setAttribute('stroke', heroColorValues[idx]);
+            poly.setAttribute('stroke-width', '2');
+            container.appendChild(poly);
+        });
+        
+        if (members.length > 0) {
+            const avgStats = {};
+            statOrder.forEach(stat => {
+                avgStats[stat] = Math.round(members.reduce((sum, h) => sum + h.stats[stat], 0) / members.length);
+            });
+            
+            const pointsAvg = statOrder.map((stat, i) => {
+                const r = (avgStats[stat] / 10) * radius;
+                const x = center.x + r * Math.cos(angles[i]);
+                const y = center.y + r * Math.sin(angles[i]);
+                return `${x},${y}`;
+            }).join(' ');
+            
+            document.getElementById('squad-poly-avg').setAttribute('points', pointsAvg);
+        }
+        
+        const legend = document.getElementById('matrix-legend');
+        legend.innerHTML = '';
+        members.forEach((hero, idx) => {
+            legend.innerHTML += `
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: ${heroColorValues[idx]};"></div>
+                    <span>${hero.name}</span>
+                </div>
+            `;
+        });
+        legend.innerHTML += `
+            <div class="legend-item">
+                <div class="legend-dot" style="background: #fff;"></div>
+                <span>TEAM_AVG</span>
+            </div>
+        `;
+    }
+
+    // ==================== MODALS ====================
+    
+    function openSynergyBreakdown() {
+        if (!lastSynergyData) return;
+        
+        const modal = document.getElementById('synergy-breakdown-modal');
+        const content = document.getElementById('breakdown-content');
+        
+        const members = squadSlots.filter(s => s !== null);
+        const data = lastSynergyData;
+        
+        let html = `
+            <div class="mb-4 p-4 bg-cyan-900/20 border border-cyan-900/50 rounded">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-lg font-['Orbitron'] text-cyan-400">${data.mode === 'power' ? 'RAW_POWER_ANALYSIS' : 'COMPLEMENTARY_ANALYSIS'}</span>
+                    <span class="text-2xl font-['Orbitron'] text-green-400">${data.score}%</span>
+                </div>
+                <div class="text-xs text-gray-400">
+                    Raw Power: ${data.rawPower}/${data.maxPower} | 
+                    Mode: ${data.mode.toUpperCase()}
+                </div>
+            </div>
+        `;
+        
+        if (data.mode === 'complementary' && data.breakdown) {
+            html += `<div class="breakdown-grid">`;
+            
+            html += `
+                <div class="breakdown-section">
+                    <div class="breakdown-title text-green-400">✓ COMPLEMENTARY STATS</div>
+                    <div class="text-xs">
+                        ${data.coverage.length > 0 
+                            ? data.coverage.map(s => `<span class="stat-pill complement">${s.toUpperCase()}</span>`).join('')
+                            : '<span class="text-gray-500">No complementary coverage detected</span>'
+                        }
+                    </div>
+                </div>
+            `;
+            
+            html += `
+                <div class="breakdown-section">
+                    <div class="breakdown-title text-red-400">⚠ CONFLICTS</div>
+                    <div class="text-xs">
+                        ${data.conflicts.length > 0 
+                            ? data.conflicts.map(s => `<span class="stat-pill conflict">${s.toUpperCase()}</span>`).join('')
+                            : '<span class="text-gray-500">No conflicts detected</span>'
+                        }
+                    </div>
+                </div>
+            `;
+            
+            html += `</div>`;
+        } else {
+            html += `
+                <div class="breakdown-grid">
+                    <div class="breakdown-section">
+                        <div class="breakdown-title text-amber-400">RAW_POWER_BREAKDOWN</div>
+                        <div class="space-y-2">
+                            ${members.map((m, i) => `
+                                <div class="flex justify-between text-xs">
+                                    <span style="color: ${heroColorValues[i]}">${m.name}</span>
+                                    <span>${Object.values(m.stats).reduce((a,b)=>a+b,0)}/60</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        content.innerHTML = html;
+        modal.classList.remove('hidden');
+    }
+
+    function closeSynergyBreakdown() {
+        document.getElementById('synergy-breakdown-modal').classList.add('hidden');
+    }
+
+    function openMatchmaker() {
+        document.getElementById('matchmaker-modal').classList.remove('hidden');
+    }
+
+    function closeMatchmaker() {
+        document.getElementById('matchmaker-modal').classList.add('hidden');
+    }
+
+    function runMatchmaker() {
+        const roleFilter = document.getElementById('matchmaker-role-filter').value;
+        const regionFilter = document.getElementById('matchmaker-region-filter').value;
+        const clearanceFilter = parseInt(document.getElementById('matchmaker-clearance-filter').value);
+        
+        const currentMembers = squadSlots.filter(s => s !== null);
+        
+        let candidates = assets.filter(a => {
+            if (currentMembers.some(m => m.id === a.id)) return false;
+            if (roleFilter !== 'any' && !a.roles.includes(roleFilter)) return false;
+            if (regionFilter !== 'any' && a.region !== regionFilter) return false;
+            if (parseInt(a.clearance) < clearanceFilter) return false;
+            return true;
+        });
+        
+        if (candidates.length === 0) {
+            document.getElementById('matchmaker-results').innerHTML = `
+                <div class="text-center py-8 text-red-400 text-sm">
+                    NO_CANDIDATES_MATCH_CRITERIA<br>
+                    <span class="text-gray-500">Adjust filters and try again</span>
+                </div>
+            `;
+            return;
+        }
+        
+        const scored = candidates.map(candidate => {
+            let score = 0;
+            let reasons = [];
+            
+            if (currentMembers.length === 0) {
+                const total = Object.values(candidate.stats).reduce((a,b)=>a+b,0);
+                score = Math.round((total / 60) * 100);
+                reasons.push(`${total}/60 power`);
+            } else {
+                let totalCompScore = 0;
+                currentMembers.forEach(member => {
+                    const pairData = calculatePairSynergyDetailed(member, candidate);
+                    totalCompScore += pairData.score;
+                });
+                score = Math.round(totalCompScore / currentMembers.length);
+            }
+            
+            return { hero: candidate, score: score, reasons: reasons };
+        });
+        
+        scored.sort((a, b) => b.score - a.score);
+        const topResults = scored.slice(0, 5);
+        
+        let html = `<div class="text-xs text-cyan-400 mb-4">// TOP 5 RECOMMENDATIONS</div>`;
+        
+        topResults.forEach(result => {
+            const hero = result.hero;
+            html += `
+                <div class="matchmaker-result" onclick="addMatchmakerResult('${hero.id}')">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-lg font-['Orbitron'] text-cyan-400">${hero.name}</div>
+                            <div class="text-[10px] text-gray-400">${hero.roles.join(', ').toUpperCase()}</div>
+                        </div>
+                        <div class="text-2xl font-['Orbitron'] text-green-400">${result.score}%</div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        document.getElementById('matchmaker-results').innerHTML = html;
+    }
+
+    function addMatchmakerResult(heroId) {
+        const hero = assets.find(a => a.id === heroId);
+        if (hero) {
+            addHeroToSquad(hero);
+            closeMatchmaker();
+        }
+    }
+
+    function findComplementaryMember() {
+        const members = squadSlots.filter(s => s !== null);
+        if (members.length === 0) return;
+        
+        const modal = document.getElementById('find-member-modal');
+        const list = document.getElementById('find-member-list');
+        
+        list.innerHTML = '';
+        
+        const candidates = assets
+            .filter(a => !members.some(m => m.id === a.id))
+            .map(candidate => {
+                let totalScore = 0;
+                members.forEach(member => {
+                    const pair = calculatePairSynergyDetailed(member, candidate);
+                    totalScore += pair.score;
+                });
+                const avgScore = Math.round(totalScore / members.length);
+                return { hero: candidate, score: avgScore };
+            })
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 5);
+        
+        candidates.forEach(match => {
+            const item = document.createElement('div');
+            item.className = 'p-4 border border-cyan-900/30 hover:border-green-400 cursor-pointer transition-all';
+            item.onclick = () => {
+                addHeroToSquad(match.hero);
+                closeFindMember();
+            };
+            
+            item.innerHTML = `
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <div class="font-['Orbitron'] text-lg text-cyan-400">${match.hero.name}</div>
+                        <div class="text-[10px] text-gray-500">${match.hero.roles.join(', ').toUpperCase()}</div>
+                    </div>
+                    <div class="synergy-score text-xl">${match.score}%</div>
+                </div>
+                <div class="synergy-bar">
+                    <div class="synergy-fill" style="width: ${match.score}%"></div>
+                </div>
+            `;
+            list.appendChild(item);
+        });
+        
+        modal.classList.remove('hidden');
+    }
+
+    function closeFindMember() {
+        document.getElementById('find-member-modal').classList.add('hidden');
+    }
+
+    async function saveCurrentSquad() {
+        const members = squadSlots.filter(s => s !== null);
+        if (members.length < 2) return;
+        
+        const synergyData = calculateTeamSynergy(members);
+        
+        const squad = {
+            id: 'SQD-' + Date.now().toString(36).toUpperCase(),
+            name: `Team ${members.map(m => m.name.split(' ')[0]).join('/')}`,
+            members: members,
+            synergyScore: synergyData.score,
+            rawPower: synergyData.rawPower,
+            coverage: synergyData.coverage || [],
+            created: new Date().toISOString(),
+            blendedStats: {},
+            mode: currentMode
+        };
+        
+        const statNames = ['defense', 'mobility', 'charisma', 'intelligence', 'willpower', 'attack'];
+        statNames.forEach(stat => {
+            squad.blendedStats[stat] = Math.round(members.reduce((sum, m) => sum + m.stats[stat], 0) / members.length);
+        });
+        
+        try {
+            await saveSquadToFirebase(squad);
+            alert(`SQUAD SAVED: ${squad.name}\n${currentMode === 'power' ? 'Raw Power' : 'Synergy Score'}: ${squad.synergyScore}%`);
+        } catch (error) {
+            alert('Error saving squad. Check console for details.');
+        }
+    }
+
+    function renderSavedSquads() {
+        const container = document.getElementById('saved-squads-list');
+        
+        if (squads.length === 0) {
+            container.innerHTML = '<div class="text-center py-8 text-gray-500 text-sm col-span-full">NO_SQUADS_SAVED</div>';
+            return;
+        }
+        
+        container.innerHTML = '';
+        
+        squads.forEach(squad => {
+            const card = document.createElement('div');
+            card.className = 'squad-card rounded';
+            
+            const memberNames = squad.members.map(m => m.name).join(' + ');
+            const modeBadge = squad.mode === 'power' 
+                ? '<span class="text-[10px] bg-amber-900/30 text-amber-400 px-2 py-0.5 rounded ml-2">POWER_MODE</span>'
+                : '<span class="text-[10px] bg-cyan-900/30 text-cyan-400 px-2 py-0.5 rounded ml-2">COMP_MODE</span>';
+            
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-3">
+                    <div class="text-xs text-gray-500 mb-1">${squad.members.length} MEMBERS ${modeBadge}</div>
+                    <div class="text-right">
+                        <div class="text-2xl font-['Orbitron'] ${squad.mode === 'power' ? 'text-amber-400' : 'text-green-400'}">${squad.synergyScore}%</div>
+                    </div>
+                </div>
+                <div class="font-['Orbitron'] text-sm text-cyan-400 mb-2">${memberNames}</div>
+                <div class="flex gap-2">
+                    <button onclick="loadSquad('${squad.id}')" class="flex-1 btn-cyber text-[10px] py-2" style="min-width: 60px;">[LOAD]</button>
+                    <button onclick="deleteSquad('${squad.id}')" class="btn-cyber btn-red text-[10px] py-2" style="min-width: 60px;">[DEL]</button>
+                </div>
+            `;
+            
+            container.appendChild(card);
+        });
+    }
+
+    function loadSquad(squadId) {
+        const squad = squads.find(s => s.id === squadId);
+        if (!squad) return;
+        
+        squadSlots = squad.members.map(m => assets.find(a => a.id === m.id) || m);
+        while (squadSlots.length < maxSquadSlots && squadSlots.length < 2) {
+            squadSlots.push(null);
+        }
+        
+        if (squad.mode && squad.mode !== currentMode) {
+            toggleMode();
+        }
+        
+        renderSquadSlots();
+        updateSquadControls();
+        showSquadAnalysis();
+    }
+
+    async function deleteSquad(squadId) {
+        if (!confirm('Delete this squad composition?')) return;
+        
+        try {
+            await deleteSquadFromFirebase(squadId);
+        } catch (error) {
+            console.error('Delete failed:', error);
+        }
+    }
+
+    function assignAssetToRegion() {
+        alert('Select an asset from registry to assign, or create new asset');
+        showView('registry');
+    }
+
+    // ==================== EXPORT ====================
+    
+    function exportAsset() {
+        const preview = document.getElementById('export-content');
+        const data = currentAsset || {};
+        
+        const isAgent = currentUserRole === 'agent';
+        
+        const html = `
+            <div style="background: #050508; color: #00f3ff; padding: 30px; font-family: monospace; border: 1px solid #00f3ff;">
+                <div style="border-bottom: 2px solid #00f3ff; margin-bottom: 20px; padding-bottom: 15px;">
+                    <h2 style="margin: 0; font-size: 28px; font-family: Orbitron; letter-spacing: 3px;">${data.name || 'UNKNOWN'}</h2>
+                    <div style="font-size: 12px; opacity: 0.7; margin-top: 5px;">
+                        ID: ${data.id || 'PENDING'} // ${isAgent ? '[REDACTED]' : (regions[data.region]?.name || data.region || 'UNASSIGNED').toUpperCase()}
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+                    <div>
+                        ${data.photo ? `<img src="${data.photo}" style="max-width: 100%; height: 200px; object-fit: cover; filter: sepia(100%) hue-rotate(180deg) saturate(1.5); border: 1px solid #00f3ff;">` : '<div style="border: 1px solid #00f3ff; height: 200px; display: flex; align-items: center; justify-content: center; opacity: 0.5;">[NO_IMAGE]</div>'}
+                    </div>
+                    <div style="font-size: 13px; line-height: 1.8;">
+                        ${isAgent ? '' : `<div><strong style="color: #fff;">REAL NAME:</strong> ${data.realName || '[REDACTED]'}</div>`}
+                        ${isAgent ? '' : `<div><strong style="color: #fff;">AGE:</strong> ${data.age || 'UNKNOWN'}</div>`}
+                        <div><strong style="color: #fff;">CLEARANCE:</strong> LEVEL-${data.clearance || '4'}</div>
+                        <div><strong style="color: #fff;">THREAT:</strong> ${(data.threat || 'GAMMA').toUpperCase()}</div>
+                        <div><strong style="color: #fff;">ROLES:</strong> ${(data.roles || []).join(', ').toUpperCase() || 'UNASSIGNED'}</div>
+                        ${isAgent ? `<div><strong style="color: #fff;">STATIONED:</strong> ${(regions[data.region]?.name || data.region || 'UNASSIGNED').toUpperCase()}</div>` : `<div><strong style="color: #fff;">REGION:</strong> ${(regions[data.region]?.name || data.region || 'UNASSIGNED').toUpperCase()}</div>`}
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h3 style="border-bottom: 1px solid #00f3ff; padding-bottom: 8px; font-size: 16px; margin-bottom: 15px;">// STATISTICS [6_AXES]</h3>
+                    <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 10px; text-align: center;">
+                        <div style="border: 1px solid rgba(0,243,255,0.3); padding: 10px;">
+                            <div style="font-size: 20px; font-weight: bold;">${data.stats?.defense || 1}</div>
+                            <div style="font-size: 10px; opacity: 0.7;">DEF</div>
+                        </div>
+                        <div style="border: 1px solid rgba(0,243,255,0.3); padding: 10px;">
+                            <div style="font-size: 20px; font-weight: bold;">${data.stats?.mobility || 1}</div>
+                            <div style="font-size: 10px; opacity: 0.7;">MOB</div>
+                        </div>
+                        <div style="border: 1px solid rgba(0,243,255,0.3); padding: 10px;">
+                            <div style="font-size: 20px; font-weight: bold;">${data.stats?.charisma || 1}</div>
+                            <div style="font-size: 10px; opacity: 0.7;">CHA</div>
+                        </div>
+                        <div style="border: 1px solid rgba(0,243,255,0.3); padding: 10px;">
+                            <div style="font-size: 20px; font-weight: bold;">${data.stats?.intelligence || 1}</div>
+                            <div style="font-size: 10px; opacity: 0.7;">INT</div>
+                        </div>
+                        <div style="border: 1px solid rgba(0,243,255,0.3); padding: 10px;">
+                            <div style="font-size: 20px; font-weight: bold;">${data.stats?.willpower || 1}</div>
+                            <div style="font-size: 10px; opacity: 0.7;">WILL</div>
+                        </div>
+                        <div style="border: 1px solid rgba(0,243,255,0.3); padding: 10px;">
+                            <div style="font-size: 20px; font-weight: bold;">${data.stats?.attack || 1}</div>
+                            <div style="font-size: 10px; opacity: 0.7;">ATK</div>
+                        </div>
+                    </div>
+                </div>
+                
+                ${isAgent ? '' : `
+                <div style="margin-bottom: 30px;">
+                    <h3 style="border-bottom: 1px solid #00f3ff; padding-bottom: 8px; font-size: 16px; margin-bottom: 15px;">// BACKGROUND</h3>
+                    <p style="font-size: 12px; line-height: 1.6; opacity: 0.9;">${data.bio || 'NO_DATA_AVAILABLE'}</p>
+                </div>
+                `}
+                
+                <div>
+                    <h3 style="border-bottom: 1px solid #00f3ff; padding-bottom: 8px; font-size: 16px; margin-bottom: 15px;">// ABILITIES</h3>
+                    ${(data.abilities || []).map((a, i) => `
+                        <div style="margin-bottom: 15px; padding-left: 15px; border-left: 2px solid ${i === 3 ? '#ff003c' : '#00f3ff'};">
+                            <div style="font-weight: bold; font-size: 14px; ${i === 3 ? 'color: #ff003c;' : ''}">${a.name}</div>
+                            <div style="font-size: 11px; opacity: 0.7; margin-top: 3px;">${a.desc}</div>
+                        </div>
+                    `).join('') || '<div style="opacity: 0.5;">NO_ABILITIES_RECORDED</div>'}
+                </div>
+                
+                <div style="margin-top: 40px; padding-top: 15px; border-top: 1px solid rgba(0,243,255,0.3); font-size: 10px; opacity: 0.5; text-align: center; letter-spacing: 2px;">
+                    DAEDALUS_PROTOCOL // ${isAgent ? 'AGENT_EXPORT // REDACTED' : 'CLASSIFIED'} // ${new Date().toISOString().split('T')[0]}
+                </div>
+            </div>
+        `;
+        
+        preview.innerHTML = html;
+        document.getElementById('export-modal').classList.remove('hidden');
+    }
+
+    function closeExport() {
+        document.getElementById('export-modal').classList.add('hidden');
+    }
+
+    function downloadPNG() {
+        const element = document.getElementById('export-content').firstElementChild;
+        html2canvas(element, { backgroundColor: '#050508', scale: 2 }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `DAEDALUS_${currentAsset?.id || 'EXPORT'}_${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+
+    function updateConnectionStatus(status) {
+        const el = document.getElementById('connection-status');
+        el.className = 'connection-status ' + status;
+        el.textContent = status === 'online' ? 'ONLINE' : status === 'offline' ? 'OFFLINE MODE' : 'CONNECTION ERROR';
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    
+    document.getElementById('password-input')?.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') checkPassword();
+    });
+
+    window.onload = startLoading;
+    </script>
+</body>
+</html>
